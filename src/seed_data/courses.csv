@@ -1,0 +1,95 @@
+code,title,credits,department,prerequisites,description
+ENGL 156,English 1,2,ENGL,,Academic reading and writing skills for university study.
+ENGL 157,English 2,2,ENGL,ENGL 156,Advanced academic writing and research-based presentations.
+SCH 201,World Literature,2,SCH,,Reading and discussing major works of literature from around the world.
+SCH 202,Music Aesthetics,2,SCH,,Listening to and appreciating music and its forms.
+SCH 206,Introduction to Visual Arts,2,SCH,,"Basic elements, history and appreciation of the visual arts."
+SCH 207,Analytical Philosophy,2,SCH,,Clear argument and analysis of philosophical problems.
+SCH 210,Social Issues,2,SCH,,Discussion of current social issues and the role of individuals in society.
+SCH 211,Professional Ethics and Legal Aspects,2,SCH,,Ethical and legal responsibilities of computing professionals.
+SCH 232,Introduction to Psychology,2,SCH,,Basic ideas of human behaviour and mental processes.
+SCH 244,Leadership & Professionalism,2,SCH,,Leading teams and behaving professionally at work.
+SCH 260,Philosophical Thinking,2,SCH,,Introduction to reasoning and the main questions of philosophy.
+SCH 264,Entrepreneurship and Small Business Management,2,SCH,,"Starting and running a small business: ideas, planning and funding."
+SCH 265,Geography of Egypt,2,SCH,,Physical and human geography of Egypt.
+SCH 266,Sociology,2,SCH,,"How societies, groups and institutions work."
+SCH 273,Cognitive Psychology,2,SCH,,"How people perceive, remember, think and make decisions."
+SCH 275,The Creative Mind,2,SCH,,Understanding and developing creativity.
+SCH 277,Positive Psychology,2,SCH,,"The science of wellbeing, strengths and resilience."
+SCH 299,Special Topics in Humanities,2,SCH,,A humanities topic chosen each offering.
+MATH 103,Calculus for Computational Sciences,3,MATH,,"Limits, derivatives, integrals and their use in computing."
+MATH 104,Linear Algebra,3,MATH,,"Vectors, matrices, linear systems, vector spaces and eigenvalues."
+MATH 105,Probability and Statistics,3,MATH,MATH 103,"Probability, random variables, distributions and basic statistics."
+MATH 110,Discrete Mathematics,3,MATH,,"Logic, sets, proofs, counting, relations and graphs."
+MATH 303,Linear and Non-linear Programming,3,MATH,MATH 103;MATH 104;MATH 105,"Optimization: linear programs, constraints and non-linear methods."
+MATH 307,Numerical Methods,3,MATH,MATH 103;MATH 104,"Numerical solution of equations, interpolation and integration."
+MATH 309,Statistical Inference,3,MATH,MATH 105,"Estimation, confidence intervals and hypothesis testing."
+PHYS 103,Physics 1,3,PHYS,MATH 103,"Mechanics: motion, forces, energy and momentum, with a laboratory."
+PHYS 104,Physics 2,3,PHYS,PHYS 103,"Electricity and magnetism, with a laboratory."
+CSAI 103,Computer Organization and Architecture,3,CSAI,CSAI 112,"How a computer works inside: processor, memory and instruction sets."
+CSAI 111,Fundamentals of Programming,3,CSAI,,"First programming course: variables, control flow, functions and problem solving."
+CSAI 112,Digital Logic,3,CSAI,,"Number systems, logic gates and combinational and sequential circuits."
+CSAI 151,Object-Oriented Programming,3,CSAI,CSAI 111,"Classes, objects, inheritance and polymorphism."
+CSAI 201,Data Structures,3,CSAI,CSAI 151,"Lists, stacks, queues, trees, hash tables and graphs."
+CSAI 202,Introduction to Database Systems,3,CSAI,CSAI 151,"Relational model, SQL and database design."
+CSAI 203,Introduction to Software Engineering,3,CSAI,CSAI 111,"Software life cycle: requirements, design, MVC, testing and teamwork."
+CSAI 204,Operating Systems,3,CSAI,CSAI 201;CSAI 103,"Processes, threads, scheduling, memory and file systems."
+CSAI 205,Electronics and Embedded Systems,3,CSAI,CSAI 112,Basic electronics and programming small embedded devices.
+CSAI 211,Artificial Intelligence,3,CSAI,CSAI 201;MATH 105,"Search, knowledge representation and reasoning under uncertainty."
+CSAI 230,Web Technologies,3,CSAI,CSAI 151,How the web works and how to build web pages and services.
+CSAI 251,Algorithm Design and Analysis,3,CSAI,CSAI 201;MATH 110,Designing algorithms and analysing their running time.
+CSAI 252,Introduction to Computer Networks,3,CSAI,,"Network layers, protocols, addressing and the Internet."
+CSAI 253,Machine Learning,3,CSAI,CSAI 201;MATH 105,Supervised and unsupervised learning methods and their evaluation.
+CSAI 302,Advanced Database Systems,3,CSAI,CSAI 202,"Query processing, transactions, indexing and NoSQL systems."
+CSAI 322,Theory of Computation,3,CSAI,CSAI 251;MATH 110,"Automata, formal languages, computability and complexity."
+CSAI 351,Principles and Practices for Secure Computing,3,CSAI,CSAI 204;CSAI 252,"Security principles for systems, networks and software."
+CSAI 398,Field Training,4,CSAI,,Internship in industry (requires 80 completed credit hours).
+CSAI 415,Cloud Computing,3,CSAI,CSAI 204;CSAI 252,"Cloud models, virtualization and deploying applications to the cloud."
+CSAI 421,Distributed Computing,3,CSAI,CSAI 204;CSAI 252,Designing systems that run across networked computers.
+CSAI 497,Senior Project - Part 1,2,CSAI,,First part of the graduation project (requires 95 completed credit hours).
+CSAI 499,Senior Project - Part 2,3,CSAI,CSAI 497,"Second part of the graduation project: build, test and present."
+DSAI 103,Data Acquisition in Data Science,3,DSAI,CSAI 111,"Collecting, cleaning and storing data for analysis."
+DSAI 104,Knowledge Representation and Reasoning,3,DSAI,CSAI 111,Representing facts and rules so a computer can reason with them.
+DSAI 202,Data Governance,3,DSAI,CSAI 111,"Policies for data quality, privacy, ownership and responsible use."
+DSAI 205,AI Ethics & Governance,3,DSAI,CSAI 211,"Fairness, accountability and regulation of AI systems."
+DSAI 211,Information Retrieval,3,DSAI,CSAI 202,"Indexing and ranking documents, as in search engines."
+DSAI 213,Data Visualization,3,DSAI,CSAI 111,Presenting data clearly with charts and interactive views.
+DSAI 214,Data Mining,3,DSAI,CSAI 253,"Finding patterns, clusters and associations in large datasets."
+DSAI 305,Interpretability & Explainability in AI,3,DSAI,CSAI 253,Methods to explain why a machine learning model makes its predictions.
+DSAI 308,Deep Learning,3,DSAI,CSAI 253,"Neural networks, training methods and modern architectures."
+DSAI 325,Introduction to Information Theory,3,DSAI,MATH 105,"Entropy, information and coding, and their links to learning."
+DSAI 352,Computer Vision,3,DSAI,DSAI 308,Understanding images and video with learning methods.
+DSAI 353,Natural Language Processing,3,DSAI,DSAI 308,Processing and understanding human language with computers.
+DSAI 402,Reinforcement Learning,3,DSAI,CSAI 253,"Agents that learn to act by trial, error and reward."
+DSAI 403,Evolutionary and Nature-Inspired Computing,3,DSAI,CSAI 253,"Genetic algorithms, swarm methods and other nature-inspired search."
+DSAI 406,Machine Learning Engineering for Production (MLOps),3,DSAI,DSAI 308,"Deploying, monitoring and maintaining machine learning models in real systems."
+DSAI 413,Multimedia Analytics,3,DSAI,DSAI 308,"Analysing images, audio and video content together."
+DSAI 414,Computational Social Network Analysis,3,DSAI,CSAI 251;MATH 110,Studying social networks with graph algorithms and metrics.
+DSAI 416,GIS and Spatial Analytics,3,DSAI,DSAI 213,Analysing and mapping geographic and location data.
+DSAI 418,Conversational Agents,3,DSAI,DSAI 353,Building chatbots and dialogue systems.
+DSAI 419,Introduction to Bioinformatics,3,DSAI,CSAI 253,Applying computing and learning methods to biological data.
+DSAI 426,Distributed ML Systems,3,DSAI,DSAI 427;CSAI 253,Training and serving machine learning models across many machines.
+DSAI 427,Big Data Analytics,3,DSAI,CSAI 253,Processing and analysing very large datasets with distributed tools.
+DSAI 428,Introduction to Robotics,3,DSAI,CSAI 253;CSAI 205,"Sensing, planning and control for robots."
+DSAI 431,Fuzzy Logic and Fuzzy Systems,3,DSAI,MATH 110,Reasoning with degrees of truth and building fuzzy controllers.
+DSAI 433,Game Theory,3,DSAI,CSAI 211,Strategic decision making between rational agents.
+DSAI 456,Speech Recognition,3,DSAI,DSAI 308,Turning spoken audio into text with signal processing and deep learning.
+DSAI 490,Selected Topics in Data Science and AI,3,DSAI,DSAI 308,"Recent topics in data science and AI, chosen each offering."
+DSAI 491,Selected Topics in Computer Vision,3,DSAI,DSAI 352,"Recent advances in computer vision, chosen each offering."
+DSAI 492,Selected Topics in Natural Language Processing,3,DSAI,DSAI 353,"Recent advances in NLP, chosen each offering."
+SW 251,User Experience and Interaction Design,3,SW,CSAI 111,Designing usable interfaces centred on users' needs.
+SW 253,Concepts of Programming Languages,3,SW,CSAI 151,How programming languages are designed and how they differ.
+SW 301,Object-Oriented Analysis and Design,3,SW,CSAI 151,Modelling software with UML and object-oriented design.
+SW 302,User Interface Development,3,SW,SW 251,Building interactive user interfaces from designs.
+SW 304,Parallel and Distributed Programming,3,SW,CSAI 204;CSAI 252,Writing programs that run on many cores or machines.
+SW 402,Software Project Management,3,SW,CSAI 203,"Planning, estimating and tracking software projects."
+SW 404,Secure Software Development,3,SW,CSAI 203,Building security into every stage of software development.
+SWAPD 301,Software Systems Requirements Development,3,SWAPD,CSAI 203,"Eliciting, specifying and validating software requirements."
+SWAPD 351,Software Architecture and Design,3,SWAPD,CSAI 203,"Architectural styles, design patterns and design decisions."
+SWAPD 352,Web Applications Development,3,SWAPD,CSAI 202,Full-stack web applications with databases.
+SWAPD 401,"Software Testing, Validation, and Quality Assurance",3,SWAPD,CSAI 203,"Test design, automation and software quality practices."
+SWAPD 402,Mobile Application Development,3,SWAPD,CSAI 201,Building applications for mobile devices.
+SWGIX 463,Human Factors,3,SWGIX,CSAI 151;CSAI 203,How human abilities and limits shape the design of systems.
+CYB 100,Introduction to Cybersecurity,3,CYB,,"Threats, attacks and basic defences in cybersecurity."
+CYB 201,Secure Programming,3,CYB,CSAI 151,Writing code that avoids common security weaknesses.
+CYB 220,Network Security,3,CYB,CSAI 252,"Protecting networks: firewalls, VPNs and intrusion detection."
