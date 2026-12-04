@@ -1,0 +1,84 @@
+"""Academic Course & Schedule Planner - Flask application package.
+
+The project follows the Model-View-Controller (MVC) pattern:
+    src/models/       -> Model layer (SQLAlchemy classes, data rules and queries)
+    src/views/        -> View layer (Jinja2 templates and static files)
+    src/controllers/  -> Controller layer (Flask Blueprints that handle requests)
+"""
+import os
+
+from flask import Flask, render_template
+
+from src.config import CONFIGS
+from src.extensions import db
+
+
+def create_app(config_name=None):
+    """Build and configure the Flask application."""
+    config_name = config_name or os.environ.get("APP_ENV", "development")
+
+    app = Flask(
+        __name__,
+        template_folder="views/templates",
+        static_folder="views/static",
+    )
+    app.config.from_object(CONFIGS[config_name])
+
+    db.init_app(app)
+
+    # Import models so SQLAlchemy knows every table before create_all().
+    from src import models  # noqa: F401
+
+    _register_blueprints(app)
+    _register_error_handlers(app)
+    _register_template_helpers(app)
+    _register_cli(app)
+
+    with app.app_context():
+        db.create_all()
+
+    return app
+
+
+def _register_blueprints(app):
+    """Each team member adds their own Blueprint here."""
+    from src.controllers.main_controller import main_bp
+    from src.controllers.catalog_controller import catalog_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(catalog_bp)
+    # Next blueprints (one per member):
+    #   planner_bp   -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
+    #   academic_bp  -> Ali Mahmoud Ali    FR-06, FR-07, FR-13
+    #   admin_bp     -> Ziad Massad        FR-16, FR-17, FR-18
+
+
+def _register_error_handlers(app):
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        return render_template("errors/500.html"), 500
+
+
+def _register_template_helpers(app):
+    @app.context_processor
+    def inject_helpers():
+        # Lets base.html show a nav link only when that member's page exists,
+        # so the navbar never breaks while features are still being merged.
+        def has_endpoint(name):
+            return name in app.view_functions
+
+        return {"has_endpoint": has_endpoint}
+
+
+def _register_cli(app):
+    @app.cli.command("seed")
+    def seed_command():
+        """Reset the database and load the sample data."""
+        from src.seed import seed_database
+
+        seed_database()
+        print("Database seeded.")
