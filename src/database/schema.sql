@@ -26,7 +26,7 @@ CREATE UNIQUE INDEX ix_courses_code ON courses (code);
 CREATE INDEX ix_courses_department ON courses (department);
 
 CREATE TABLE users (
-	id VARCHAR(36) NOT NULL, 
+	id INTEGER NOT NULL, 
 	university_id VARCHAR(20) NOT NULL, 
 	full_name VARCHAR(150) NOT NULL, 
 	email VARCHAR(255) NOT NULL, 
