@@ -2,7 +2,7 @@
 from flask import Blueprint, render_template
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.models import Course, Semester
+from src.app.models import Course, Semester
 
 main_bp = Blueprint("main", __name__)
 

@@ -3,7 +3,7 @@
 A Section is one offering of a course in a semester (with its own capacity).
 A ScheduleSession is one weekly meeting of that section (SRS 3.3).
 """
-from src.extensions import db
+from src.app.extensions import db
 
 DAY_ORDER = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
 
