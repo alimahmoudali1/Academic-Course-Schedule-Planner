@@ -41,6 +41,18 @@ def test_invalid_credit_filter_is_rejected(student_client):
     assert b"Credit hours must be a whole number" in response.data
 
 
+def test_unknown_department_and_credits_are_ignored(student_client):
+    total = Course.query.count()
+    for url, warning in (
+        ("/courses/?department=XYZ", b"Unknown department"),
+        ("/courses/?credits=7", b"No courses have 7 credit hours"),
+    ):
+        response = student_client.get(url)
+        assert response.status_code == 200
+        assert warning in response.data
+        assert f"{total} courses found".encode() in response.data  # list stays unfiltered
+
+
 # ----- FR-03: View Course Details ---------------------------------------------
 
 def test_course_details_show_prerequisites_and_sections(app, student_client):
