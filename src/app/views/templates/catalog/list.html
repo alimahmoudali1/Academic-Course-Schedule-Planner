@@ -21,7 +21,7 @@
     {% endfor %}
   </select>
   <button class="btn" type="submit">Search</button>
-  {% if filtering %}<a class="btn btn-light" href="{{ url_for('catalog.list_courses') }}">Clear</a>{% endif %}
+  {% if filtering %}<a class="btn btn-light" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>{% endif %}
 </form>
 
 {% if courses %}
@@ -38,7 +38,7 @@
           <td>{{ course.title }}</td>
           <td>{{ course.department }}</td>
           <td>{{ course.credits }}</td>
-          <td>{% if n %}{{ n }}{% else %}<span class="muted">Not offered</span>{% endif %}</td>
+          <td>{% if n %}{{ n }}{% else %}<span class="muted">Not offered this term</span>{% endif %}</td>
           <td><a href="{{ url_for('catalog.view_course', course_id=course.id) }}">Details</a></td>
         </tr>
       {% endfor %}
@@ -60,9 +60,12 @@
 
 {% elif filtering %}
   {# FR-02 alternative flow: no matches #}
-  <div class="empty">No courses match your search. Try another keyword or clear the filters.</div>
+  <div class="empty">
+    <p>No courses match your search.</p>
+    <a class="btn btn-light" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>
+  </div>
 {% else %}
   {# FR-01 alternative flow: empty catalog #}
-  <div class="empty">The course catalog is empty. Please check back after the administrator adds courses.</div>
+  <div class="empty">No courses yet.</div>
 {% endif %}
 {% endblock %}

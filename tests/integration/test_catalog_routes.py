@@ -17,7 +17,7 @@ def test_catalog_shows_empty_message(app, student_client):
         db.session.delete(course)
     db.session.commit()
     response = student_client.get("/courses/")
-    assert b"The course catalog is empty" in response.data
+    assert b"No courses yet" in response.data
 
 
 def test_catalog_is_paginated(app, student_client):
@@ -33,12 +33,25 @@ def test_catalog_is_paginated(app, student_client):
 def test_search_no_matches_message(student_client):
     response = student_client.get("/courses/?q=astrophysics")
     assert b"No courses match your search" in response.data
+    assert b"Clear filters" in response.data
 
 
 def test_invalid_credit_filter_is_rejected(student_client):
     response = student_client.get("/courses/?credits=abc")
     assert response.status_code == 200
     assert b"Credit hours must be a whole number" in response.data
+
+
+def test_unknown_department_and_credits_are_ignored(student_client):
+    total = Course.query.count()
+    for url, warning in (
+        ("/courses/?department=XYZ", b"Unknown department"),
+        ("/courses/?credits=7", b"No courses have 7 credit hours"),
+    ):
+        response = student_client.get(url)
+        assert response.status_code == 200
+        assert warning in response.data
+        assert f"{total} courses found".encode() in response.data  # list stays unfiltered
 
 
 # ----- FR-03: View Course Details ---------------------------------------------
@@ -61,5 +74,5 @@ def test_course_with_no_prerequisites(app, student_client):
 def test_missing_course_redirects_with_error(student_client):
     response = student_client.get("/courses/9999", follow_redirects=True)
     assert response.status_code == 200
-    assert b"That course was not found" in response.data
+    assert b"Course not found" in response.data
     assert b"Course Catalog" in response.data

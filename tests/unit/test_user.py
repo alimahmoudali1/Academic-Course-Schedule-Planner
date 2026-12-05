@@ -2,7 +2,7 @@
 from src.app.models import Administrator, Student, User
 
 
-def test_password_is_stored_as_bcrypt_hash(app):
+def test_password_is_hashed(app):
     user = Student(university_id="1", full_name="A", email="a@x.edu")
     user.set_password("Secret@123")
     assert user.password_hash != "Secret@123"

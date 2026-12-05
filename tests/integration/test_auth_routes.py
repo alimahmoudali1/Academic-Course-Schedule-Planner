@@ -56,7 +56,7 @@ def test_logout_ends_the_session(student_client):
     assert student_client.get("/courses/").status_code == 302
 
 
-def test_admin_only_route_returns_403_for_student(app):
+def test_student_gets_403_on_admin_route(app):
     @require_role(ADMIN)
     def admin_only():
         return "admin page"
@@ -79,3 +79,4 @@ def test_login_form_needs_csrf_token():
         assert response.status_code == 400
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()

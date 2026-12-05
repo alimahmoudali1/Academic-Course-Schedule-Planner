@@ -31,16 +31,25 @@ def list_courses():
         else:
             flash("Credit hours must be a whole number. The filter was ignored.", "warning")
 
-    filtering = bool(keyword or department or credits is not None)
-
     try:
         term = AcademicTerm.get_active()
+        departments = Course.departments()
+        credit_values = Course.credit_values()
+
+        # FR-02 alternative flow: an unknown department or credit value is ignored,
+        # so the list stays unfiltered on that field.
+        if department is not None and department not in departments:
+            flash(f"Unknown department \"{department}\". The filter was ignored.", "warning")
+            department = None
+        if credits is not None and credits not in credit_values:
+            flash(f"No courses have {credits} credit hours. The filter was ignored.", "warning")
+            credits = None
+
+        filtering = bool(keyword or department or credits is not None)
         pagination = Course.search_page(
             keyword=keyword, department=department, credits=credits,
             page=page, per_page=current_app.config["COURSES_PER_PAGE"],
         )
-        departments = Course.departments()
-        credit_values = Course.credit_values()
     except SQLAlchemyError:
         # FR-01 alternative flow: database unavailable -> error message + retry.
         db.session.rollback()
@@ -75,7 +84,7 @@ def view_course(course_id):
 
     if course is None:
         # FR-03 alternative flow: missing course -> error and back to the catalog.
-        flash("That course was not found in the catalog.", "error")
+        flash("Course not found.", "error")
         return redirect(url_for("catalog.list_courses"))
 
     return render_template(
