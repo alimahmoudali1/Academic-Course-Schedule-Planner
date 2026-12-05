@@ -5,7 +5,7 @@ Every FR-13 rule lives here; the controller only passes the form values in
 and shows the ValidationResult errors.
 """
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -85,6 +85,16 @@ class CompletedCourseRecord(db.Model):
         if record is None or record.student_id != student_id:
             return None
         return record
+
+    @staticmethod
+    def terms_for_form(today=None):
+        """Terms a record can be added for: only those that have started, newest first."""
+        today = today or date.today()
+        return (
+            AcademicTerm.query.filter(AcademicTerm.start_date <= today)
+            .order_by(AcademicTerm.start_date.desc())
+            .all()
+        )
 
     @classmethod
     def exists(cls, student_id, course_id, term_id, excluding_id=None):

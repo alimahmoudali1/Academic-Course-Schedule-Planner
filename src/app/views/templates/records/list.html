@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Completed Courses{% endblock %}
+{% block content %}
+{# RecordsView (Design v1.1): FR-13 completed-course records with add, edit and delete #}
+<h1>Completed Courses</h1>
+<p class="muted">These records are used to check prerequisites when you add a section to your plan.</p>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p>The course was not added:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<h2>Add a completed course</h2>
+<form class="search" method="post" action="{{ url_for('records.add_record') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="text" name="course_code" value="{{ form.course_code or '' }}"
+         placeholder="Course code, e.g. CSAI 203" aria-label="Course code" required>
+  <select name="term_id" aria-label="Term" required>
+    <option value="">Choose a term</option>
+    {% for term in terms %}
+      <option value="{{ term.id }}" {% if form.term_id == term.id %}selected{% endif %}>{{ term.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="grade" aria-label="Grade (optional)">
+    <option value="">No grade yet</option>
+    {% for grade in grades %}
+      <option value="{{ grade.grade_label }}" {% if form.grade == grade.grade_label %}selected{% endif %}>{{ grade.grade_label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Add</button>
+</form>
+
+{% if records %}
+  <table class="table">
+    <thead>
+      <tr><th>Code</th><th>Title</th><th>Term</th><th>Grade</th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td class="code">{{ record.course.code }}</td>
+          <td>{{ record.course.title }}</td>
+          <td>{{ record.term.name }}</td>
+          <td>{{ record.grade.grade_label if record.grade else '—' }}</td>
+          <td>
+            <details>
+              <summary>Edit</summary>
+              <form method="post" action="{{ url_for('records.edit_record', record_id=record.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="term_id" aria-label="Term">
+                  {% for term in terms %}
+                    <option value="{{ term.id }}" {% if term.id == record.term_id %}selected{% endif %}>{{ term.name }}</option>
+                  {% endfor %}
+                </select>
+                <select name="grade" aria-label="Grade">
+                  <option value="">No grade yet</option>
+                  {% for grade in grades %}
+                    <option value="{{ grade.grade_label }}" {% if record.grade and grade.id == record.grade.id %}selected{% endif %}>{{ grade.grade_label }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-small" type="submit">Save</button>
+              </form>
+            </details>
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('records.delete_record', record_id=record.id) }}"
+                  onsubmit="return confirm('Delete {{ record.course.code }} ({{ record.term.name }})?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-light" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  {# FR-13 empty state #}
+  <div class="empty">You haven't added any completed courses yet.</div>
+{% endif %}
+{% endblock %}
