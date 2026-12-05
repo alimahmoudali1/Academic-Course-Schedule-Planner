@@ -13,7 +13,10 @@ def test_search_by_title(app):
 
 
 def test_filter_by_department_and_credits(app):
-    assert {c.code for c in Course.search(department="PHYS")} == {"PHYS 103", "PHYS 104"}
+    assert {c.code for c in Course.search(department="DSAI", credits=3)} >= {"DSAI 308", "DSAI 353"}
+    assert {c.code for c in Course.search(department="MATH")} == {
+        "MATH 103", "MATH 104", "MATH 105", "MATH 110", "MATH 303", "MATH 307", "MATH 309"
+    }
     assert {c.code for c in Course.search(credits=4)} == {"CSAI 398"}
     assert {c.code for c in Course.search(department="ENGL", credits=2)} == {"ENGL 156", "ENGL 157"}
 
