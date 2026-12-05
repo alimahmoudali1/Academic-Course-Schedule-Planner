@@ -24,8 +24,6 @@ MATH 110,Discrete Mathematics,3,MATH,,"Logic, sets, proofs, counting, relations 
 MATH 303,Linear and Non-linear Programming,3,MATH,MATH 103;MATH 104;MATH 105,"Optimization: linear programs, constraints and non-linear methods."
 MATH 307,Numerical Methods,3,MATH,MATH 103;MATH 104,"Numerical solution of equations, interpolation and integration."
 MATH 309,Statistical Inference,3,MATH,MATH 105,"Estimation, confidence intervals and hypothesis testing."
-PHYS 103,Physics 1,3,PHYS,MATH 103,"Mechanics: motion, forces, energy and momentum, with a laboratory."
-PHYS 104,Physics 2,3,PHYS,PHYS 103,"Electricity and magnetism, with a laboratory."
 CSAI 103,Computer Organization and Architecture,3,CSAI,CSAI 112,"How a computer works inside: processor, memory and instruction sets."
 CSAI 111,Fundamentals of Programming,3,CSAI,,"First programming course: variables, control flow, functions and problem solving."
 CSAI 112,Digital Logic,3,CSAI,,"Number systems, logic gates and combinational and sequential circuits."
@@ -36,7 +34,6 @@ CSAI 203,Introduction to Software Engineering,3,CSAI,CSAI 111,"Software life cyc
 CSAI 204,Operating Systems,3,CSAI,CSAI 201;CSAI 103,"Processes, threads, scheduling, memory and file systems."
 CSAI 205,Electronics and Embedded Systems,3,CSAI,CSAI 112,Basic electronics and programming small embedded devices.
 CSAI 211,Artificial Intelligence,3,CSAI,CSAI 201;MATH 105,"Search, knowledge representation and reasoning under uncertainty."
-CSAI 230,Web Technologies,3,CSAI,CSAI 151,How the web works and how to build web pages and services.
 CSAI 251,Algorithm Design and Analysis,3,CSAI,CSAI 201;MATH 110,Designing algorithms and analysing their running time.
 CSAI 252,Introduction to Computer Networks,3,CSAI,,"Network layers, protocols, addressing and the Internet."
 CSAI 253,Machine Learning,3,CSAI,CSAI 201;MATH 105,Supervised and unsupervised learning methods and their evaluation.
@@ -77,19 +74,4 @@ DSAI 456,Speech Recognition,3,DSAI,DSAI 308,Turning spoken audio into text with 
 DSAI 490,Selected Topics in Data Science and AI,3,DSAI,DSAI 308,"Recent topics in data science and AI, chosen each offering."
 DSAI 491,Selected Topics in Computer Vision,3,DSAI,DSAI 352,"Recent advances in computer vision, chosen each offering."
 DSAI 492,Selected Topics in Natural Language Processing,3,DSAI,DSAI 353,"Recent advances in NLP, chosen each offering."
-SW 251,User Experience and Interaction Design,3,SW,CSAI 111,Designing usable interfaces centred on users' needs.
-SW 253,Concepts of Programming Languages,3,SW,CSAI 151,How programming languages are designed and how they differ.
-SW 301,Object-Oriented Analysis and Design,3,SW,CSAI 151,Modelling software with UML and object-oriented design.
-SW 302,User Interface Development,3,SW,SW 251,Building interactive user interfaces from designs.
-SW 304,Parallel and Distributed Programming,3,SW,CSAI 204;CSAI 252,Writing programs that run on many cores or machines.
-SW 402,Software Project Management,3,SW,CSAI 203,"Planning, estimating and tracking software projects."
-SW 404,Secure Software Development,3,SW,CSAI 203,Building security into every stage of software development.
-SWAPD 301,Software Systems Requirements Development,3,SWAPD,CSAI 203,"Eliciting, specifying and validating software requirements."
-SWAPD 351,Software Architecture and Design,3,SWAPD,CSAI 203,"Architectural styles, design patterns and design decisions."
-SWAPD 352,Web Applications Development,3,SWAPD,CSAI 202,Full-stack web applications with databases.
-SWAPD 401,"Software Testing, Validation, and Quality Assurance",3,SWAPD,CSAI 203,"Test design, automation and software quality practices."
-SWAPD 402,Mobile Application Development,3,SWAPD,CSAI 201,Building applications for mobile devices.
 SWGIX 463,Human Factors,3,SWGIX,CSAI 151;CSAI 203,How human abilities and limits shape the design of systems.
-CYB 100,Introduction to Cybersecurity,3,CYB,,"Threats, attacks and basic defences in cybersecurity."
-CYB 201,Secure Programming,3,CYB,CSAI 151,Writing code that avoids common security weaknesses.
-CYB 220,Network Security,3,CYB,CSAI 252,"Protecting networks: firewalls, VPNs and intrusion detection."

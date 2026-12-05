@@ -53,5 +53,5 @@ that implement it. Unit tests are in `tests/unit/test_course_search.py`; integra
 - Database schema generated from the models: `src/database/schema.sql`.
 - Base layout with navigation, flash messages, 404/500 pages and responsive CSS (NFR-05).
 - Seed data (`flask --app run seed`), loaded from CSV files in `src/app/seed_data/`:
-  - 94 real courses from the Zewail City CSAI Course Catalog (2026-2027): codes, titles, credit hours and prerequisites. This includes every course in the Data Science and AI (DSAI) program.
+  - All 76 courses of the Data Science and AI (DSAI) program from the Zewail City CSAI Course Catalog (2026-2027): codes, titles, credit hours and prerequisites.
   - 30 sample Fall 2026 sections. Their timetable is made up for testing; see `src/app/seed_data/README.md`.
