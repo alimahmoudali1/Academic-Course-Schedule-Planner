@@ -84,7 +84,7 @@ def view_course(course_id):
 
     if course is None:
         # FR-03 alternative flow: missing course -> error and back to the catalog.
-        flash("That course was not found in the catalog.", "error")
+        flash("Course not found.", "error")
         return redirect(url_for("catalog.list_courses"))
 
     return render_template(

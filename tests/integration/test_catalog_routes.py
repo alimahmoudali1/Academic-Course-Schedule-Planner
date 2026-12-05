@@ -17,7 +17,7 @@ def test_catalog_shows_empty_message(app, student_client):
         db.session.delete(course)
     db.session.commit()
     response = student_client.get("/courses/")
-    assert b"The course catalog is empty" in response.data
+    assert b"No courses yet" in response.data
 
 
 def test_catalog_is_paginated(app, student_client):
@@ -33,6 +33,7 @@ def test_catalog_is_paginated(app, student_client):
 def test_search_no_matches_message(student_client):
     response = student_client.get("/courses/?q=astrophysics")
     assert b"No courses match your search" in response.data
+    assert b"Clear filters" in response.data
 
 
 def test_invalid_credit_filter_is_rejected(student_client):
@@ -73,5 +74,5 @@ def test_course_with_no_prerequisites(app, student_client):
 def test_missing_course_redirects_with_error(student_client):
     response = student_client.get("/courses/9999", follow_redirects=True)
     assert response.status_code == 200
-    assert b"That course was not found" in response.data
+    assert b"Course not found" in response.data
     assert b"Course Catalog" in response.data
