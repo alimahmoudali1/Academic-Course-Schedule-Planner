@@ -11,6 +11,17 @@ CREATE TABLE academic_terms (
 	UNIQUE (name)
 );
 
+-- grading_scale (Ali Mahmoud Ali, FR-13 / FR-10): SRS v1.1 Appendix A values are
+-- inserted by seed_grading_scale() in src/app/models/grade_scale.py.
+CREATE TABLE grading_scale (
+	id INTEGER NOT NULL,
+	grade_label VARCHAR(5) NOT NULL,
+	grade_points NUMERIC(3, 2) NOT NULL,
+	is_pass_fail BOOLEAN DEFAULT false NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE (grade_label)
+);
+
 CREATE TABLE courses (
 	id INTEGER NOT NULL, 
 	code VARCHAR(20) NOT NULL, 
