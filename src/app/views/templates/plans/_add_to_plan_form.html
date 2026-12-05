@@ -1,0 +1,6 @@
+{# "Add to plan" button for one section (FR-05, SD-2). Expects `section` in the context. #}
+<form method="post" action="{{ url_for('plans.add_from_catalog') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="section_id" value="{{ section.id }}">
+  <button class="btn btn-small" type="submit">Add to plan</button>
+</form>

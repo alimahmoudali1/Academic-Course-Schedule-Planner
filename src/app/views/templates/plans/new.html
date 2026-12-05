@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Plans{% endblock %}
+{% block content %}
+{# PlannerView (Design v1.1): FR-04 create a semester plan, and the student's plans #}
+<h1>My Plans</h1>
+<p class="muted">Plan one semester at a time. Nothing here registers you for courses.</p>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p>The plan was not created:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<section class="card">
+  <h2>Create a plan</h2>
+  {% if terms %}
+    <form class="search" method="post" action="{{ url_for('plans.create_plan') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="term_id" aria-label="Term" required>
+        <option value="">Choose a term</option>
+        {% for term in terms %}
+          <option value="{{ term.id }}" {% if selected_term_id == term.id %}selected{% endif %}>
+            {{ term.name }}{% if term.is_active %} (current){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+      <button class="btn" type="submit">Create plan</button>
+    </form>
+  {% else %}
+    <p class="muted">There is no current or upcoming term to plan for yet.</p>
+  {% endif %}
+</section>
+
+<h2>Your plans</h2>
+{% if plans %}
+  <table class="table">
+    <thead>
+      <tr><th>Term</th><th>Sections</th><th>Credits</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for plan in plans %}
+        <tr>
+          <td>{{ plan.term.name }}{% if not plan.is_editable() %} <span class="muted">(read-only)</span>{% endif %}</td>
+          <td>{{ plan.sections | length }}</td>
+          <td>{{ plan.total_credits() }}</td>
+          <td><a href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">Open</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty">You don't have any plans yet. Choose a term above to create one.</div>
+{% endif %}
+{% endblock %}
