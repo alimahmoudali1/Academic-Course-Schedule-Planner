@@ -1,0 +1,79 @@
+:root {
+  --teal: #00818f;
+  --teal-light: #e6f4f6;
+  --text: #1d2b33;
+  --muted: #5a6b73;
+  --border: #d5e2e6;
+  --bg: #f7fafb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+a { color: var(--teal); }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+main.container { padding-top: 24px; padding-bottom: 40px; min-height: 70vh; }
+
+/* Top bar */
+.topbar { background: var(--teal); color: #fff; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 6px; }
+.nav a:hover, .nav a.active { background: rgba(255, 255, 255, 0.18); }
+
+h1 { font-size: 1.6rem; margin: 0 0 6px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--teal); }
+.muted { color: var(--muted); }
+.code { font-family: Consolas, monospace; font-weight: 600; white-space: nowrap; }
+
+/* Buttons */
+.btn {
+  display: inline-block; background: var(--teal); color: #fff; border: 0;
+  padding: 8px 16px; border-radius: 6px; text-decoration: none; cursor: pointer; font-size: 0.95rem;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn-light { background: #fff; color: var(--teal); border: 1px solid var(--teal); }
+
+/* Search form */
+.search { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.search input, .search select {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff;
+}
+.search input { flex: 1 1 260px; }
+
+/* Tables and cards */
+.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); }
+.table th { background: var(--teal-light); text-align: left; padding: 8px 10px; font-size: 0.9rem; }
+.table td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 14px 0; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { background: var(--teal-light); border-radius: 14px; padding: 4px 12px; }
+.chips a { text-decoration: none; }
+
+/* Messages */
+.flash { padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; border: 1px solid; }
+.flash-error { background: #fdecec; border-color: #f2b8b8; }
+.flash-warning { background: #fff7e0; border-color: #f0d58a; }
+.flash-success, .flash-info, .flash-message { background: var(--teal-light); border-color: #b5dde3; }
+.empty { background: #fff; border: 1px dashed var(--border); border-radius: 8px; padding: 28px; text-align: center; }
+
+.hero { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 32px; }
+.pager { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 14px; }
+.footer { color: var(--muted); font-size: 0.85rem; padding: 16px 0; border-top: 1px solid var(--border); }
+
+/* Mobile: stack table cells (NFR-05) */
+@media (max-width: 640px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { border-top: 1px solid var(--border); padding: 6px 0; }
+  .table td { border: 0; padding: 3px 10px; }
+}

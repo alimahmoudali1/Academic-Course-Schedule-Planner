@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Catalog unavailable{% endblock %}
+{% block content %}
+<div class="empty">
+  <h1>The catalog is not available right now</h1>
+  <p>We could not reach the database. Please try again in a moment.</p>
+  <a class="btn" href="{{ request.url }}">Retry</a>
+</div>
+{% endblock %}

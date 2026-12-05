@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Plan your semester without the guesswork</h1>
+  <p>Browse the course catalog, check prerequisites and build a conflict-free timetable before official registration.</p>
+  <p class="muted">
+    {% if term %}Current term: <strong>{{ term.name }}</strong>{% endif %}
+    {% if course_count is not none %} · {{ course_count }} courses in the catalog{% endif %}
+  </p>
+  <a class="btn" href="{{ url_for('catalog.list_courses') }}">Browse courses</a>
+</section>
+{% endblock %}

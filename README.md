@@ -64,7 +64,22 @@ pip install -r requirements.txt
 cp .env.example .env              # then edit .env with your local values
 ```
 
-Commands to create the database and run the app will be added here once `src/database/schema.sql` and the application entry point exist.
+Create the database, load the Zewail City course data and run the app:
+
+```bash
+flask --app run seed              # creates planner.db with courses and Fall 2026 sections
+python run.py                     # http://127.0.0.1:5000
+```
+
+Without `DATABASE_URL` in `.env` the app uses a local SQLite file (`planner.db`), so PostgreSQL is optional during development.
+
+Run the tests:
+
+```bash
+pytest
+```
+
+On Windows, if `flask` or `pip` is blocked, run them through Python: `python -m flask --app run seed`, `python -m pip install -r requirements.txt`.
 
 ## How we work with Git
 

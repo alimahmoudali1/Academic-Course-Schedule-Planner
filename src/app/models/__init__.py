@@ -1,1 +1,13 @@
-"""Model layer: entities and business rules (see Design v1.1, section 4.2.1)."""
+"""Model layer. Import every model here so create_all() builds all tables."""
+from src.app.models.course import Course, course_prerequisites
+from src.app.models.academic_term import AcademicTerm
+from src.app.models.course_section import CourseSection
+from src.app.models.schedule_session import ScheduleSession
+
+__all__ = [
+    "Course",
+    "course_prerequisites",
+    "AcademicTerm",
+    "CourseSection",
+    "ScheduleSession",
+]
