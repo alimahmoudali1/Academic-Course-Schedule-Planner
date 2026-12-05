@@ -4,6 +4,7 @@ from src.app.models.academic_term import AcademicTerm
 from src.app.models.grade_scale import GradeScale
 from src.app.models.course_section import CourseSection
 from src.app.models.schedule_session import ScheduleSession
+from src.app.models.user import ADMIN, STUDENT, Administrator, Student, User
 
 __all__ = [
     "Course",
@@ -12,4 +13,9 @@ __all__ = [
     "GradeScale",
     "CourseSection",
     "ScheduleSession",
+    "User",
+    "Student",
+    "Administrator",
+    "STUDENT",
+    "ADMIN",
 ]
