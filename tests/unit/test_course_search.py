@@ -12,7 +12,7 @@ def test_search_by_title(app):
     assert codes == ["MATH 103"]
 
 
-def test_filter_by_department_and_credits(app):
+def test_search_filters_by_department_and_credits(app):
     assert {c.code for c in Course.search(department="DSAI", credits=3)} >= {"DSAI 308", "DSAI 353"}
     assert {c.code for c in Course.search(department="MATH")} == {
         "MATH 103", "MATH 104", "MATH 105", "MATH 110", "MATH 303", "MATH 307", "MATH 309"
