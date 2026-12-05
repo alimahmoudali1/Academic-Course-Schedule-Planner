@@ -10,7 +10,7 @@ class Config:
         "DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "planner.db")
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    COURSES_PER_PAGE = 10
+    COURSES_PER_PAGE = 12  # FR-01, SRS v1.1
 
 
 class DevelopmentConfig(Config):
