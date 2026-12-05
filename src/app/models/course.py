@@ -23,7 +23,7 @@ class Course(db.Model):
     department = db.Column(db.String(10), nullable=False, index=True)
 
     sections = db.relationship(
-        "Section", back_populates="course", cascade="all, delete-orphan"
+        "CourseSection", back_populates="course", cascade="all, delete-orphan"
     )
     prerequisites = db.relationship(
         "Course",
@@ -36,11 +36,11 @@ class Course(db.Model):
     def __repr__(self):
         return f"<Course {self.code}>"
 
-    def sections_in(self, semester):
-        """Sections of this course offered in the given semester."""
-        if semester is None:
+    def sections_in(self, term):
+        """Sections of this course offered in the given academic term."""
+        if term is None:
             return []
-        return [s for s in self.sections if s.semester_id == semester.id]
+        return [s for s in self.sections if s.term_id == term.id]
 
     # ----- Catalog queries -------------------------------------------------
 

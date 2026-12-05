@@ -16,7 +16,7 @@
   {% if course.prerequisites %}
     <ul class="chips">
       {% for pre in course.prerequisites | sort(attribute='code') %}
-        <li><a href="{{ url_for('catalog.course_details', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>
+        <li><a href="{{ url_for('catalog.view_course', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>
       {% endfor %}
     </ul>
   {% else %}
@@ -25,21 +25,21 @@
 </section>
 
 <section class="card">
-  <h2>Sections{% if semester %} · {{ semester.name }}{% endif %}</h2>
+  <h2>Sections{% if term %} · {{ term.name }}{% endif %}</h2>
   {% if sections %}
     <table class="table">
       <thead>
         <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th></tr>
       </thead>
       <tbody>
-        {% for section in sections | sort(attribute='number') %}
+        {% for section in sections | sort(attribute='section_code') %}
           <tr>
-            <td>{{ section.number }}</td>
+            <td>{{ section.section_code }}</td>
             <td>{{ section.instructor }}</td>
             <td>{{ section.capacity }}</td>
             <td>
               {% for s in section.ordered_sessions %}
-                <div>{{ s.session_type }}: {{ s.day }} {{ s.time_range() }} · {{ s.room }}</div>
+                <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
               {% else %}
                 <span class="muted">Schedule not available</span>
               {% endfor %}

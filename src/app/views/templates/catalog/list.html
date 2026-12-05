@@ -2,7 +2,7 @@
 {% block title %}Courses{% endblock %}
 {% block content %}
 <h1>Course Catalog</h1>
-{% if semester %}<p class="muted">Sections shown for {{ semester.name }}</p>{% endif %}
+{% if term %}<p class="muted">Sections shown for {{ term.name }}</p>{% endif %}
 
 {# FR-02: search by code or title, filter by department and credit hours #}
 <form class="search" method="get" action="{{ url_for('catalog.list_courses') }}">
@@ -32,14 +32,14 @@
     </thead>
     <tbody>
       {% for course in courses %}
-        {% set n = course.sections_in(semester) | length %}
+        {% set n = course.sections_in(term) | length %}
         <tr>
           <td class="code">{{ course.code }}</td>
           <td>{{ course.title }}</td>
           <td>{{ course.department }}</td>
           <td>{{ course.credits }}</td>
           <td>{% if n %}{{ n }}{% else %}<span class="muted">Not offered</span>{% endif %}</td>
-          <td><a href="{{ url_for('catalog.course_details', course_id=course.id) }}">Details</a></td>
+          <td><a href="{{ url_for('catalog.view_course', course_id=course.id) }}">Details</a></td>
         </tr>
       {% endfor %}
     </tbody>

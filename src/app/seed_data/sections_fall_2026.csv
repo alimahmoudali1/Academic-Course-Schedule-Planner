@@ -1,4 +1,4 @@
-course_code,section,instructor,capacity,session_type,day,start,end,room
+course_code,section_code,instructor,capacity,session_type,day_of_week,start,end,room
 ENGL 156,01,Ms. Nada Farouk,25,Lecture,Sun,09:00,11:00,R 101
 ENGL 156,02,Ms. Nada Farouk,25,Lecture,Tue,13:00,15:00,R 101
 ENGL 157,01,Mr. Omar Adel,25,Lecture,Wed,09:00,11:00,R 102
