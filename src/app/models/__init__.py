@@ -2,6 +2,7 @@
 from src.app.models.course import Course, course_prerequisites
 from src.app.models.academic_term import AcademicTerm
 from src.app.models.grade_scale import GradeScale
+from src.app.models.completed_course_record import CompletedCourseRecord
 from src.app.models.course_section import CourseSection
 from src.app.models.schedule_session import ScheduleSession
 from src.app.models.user import ADMIN, STUDENT, Administrator, Student, User
@@ -11,6 +12,7 @@ __all__ = [
     "course_prerequisites",
     "AcademicTerm",
     "GradeScale",
+    "CompletedCourseRecord",
     "CourseSection",
     "ScheduleSession",
     "User",
