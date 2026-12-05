@@ -104,3 +104,29 @@ CREATE TABLE schedule_sessions (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(section_id) REFERENCES course_sections (id)
 );
+
+-- semester_plans and planned_sections (Ahmed Osama SW, FR-04, FR-05, FR-11).
+-- One plan per student per term. Same term, one section per course, prerequisites
+-- and time conflicts are checked in SemesterPlan before saving.
+CREATE TABLE semester_plans (
+	id INTEGER NOT NULL,
+	student_id INTEGER NOT NULL,
+	term_id INTEGER NOT NULL,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	CONSTRAINT uq_plan_student_term UNIQUE (student_id, term_id),
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE,
+	FOREIGN KEY(term_id) REFERENCES academic_terms (id) ON DELETE RESTRICT
+);
+
+CREATE INDEX ix_semester_plans_student_id ON semester_plans (student_id);
+
+CREATE TABLE planned_sections (
+	plan_id INTEGER NOT NULL,
+	section_id INTEGER NOT NULL,
+	added_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	PRIMARY KEY (plan_id, section_id),
+	FOREIGN KEY(plan_id) REFERENCES semester_plans (id) ON DELETE CASCADE,
+	FOREIGN KEY(section_id) REFERENCES course_sections (id) ON DELETE RESTRICT
+);
