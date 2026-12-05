@@ -1,5 +1,15 @@
 -- Academic Course & Schedule Planner - database schema (Phase 4)
--- Generated from the SQLAlchemy models in src/models/ (SQLite dialect).
+-- Generated from the SQLAlchemy models in src/app/models/ (SQLite dialect).
+
+CREATE TABLE academic_terms (
+	id INTEGER NOT NULL, 
+	name VARCHAR(30) NOT NULL, 
+	start_date DATE NOT NULL, 
+	end_date DATE NOT NULL, 
+	is_active BOOLEAN NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE (name)
+);
 
 CREATE TABLE courses (
 	id INTEGER NOT NULL, 
@@ -15,14 +25,6 @@ CREATE UNIQUE INDEX ix_courses_code ON courses (code);
 
 CREATE INDEX ix_courses_department ON courses (department);
 
-CREATE TABLE semesters (
-	id INTEGER NOT NULL, 
-	name VARCHAR(30) NOT NULL, 
-	is_current BOOLEAN NOT NULL, 
-	PRIMARY KEY (id), 
-	UNIQUE (name)
-);
-
 CREATE TABLE course_prerequisites (
 	course_id INTEGER NOT NULL, 
 	prerequisite_id INTEGER NOT NULL, 
@@ -31,27 +33,27 @@ CREATE TABLE course_prerequisites (
 	FOREIGN KEY(prerequisite_id) REFERENCES courses (id)
 );
 
-CREATE TABLE sections (
+CREATE TABLE course_sections (
 	id INTEGER NOT NULL, 
 	course_id INTEGER NOT NULL, 
-	semester_id INTEGER NOT NULL, 
-	number VARCHAR(10) NOT NULL, 
+	term_id INTEGER NOT NULL, 
+	section_code VARCHAR(10) NOT NULL, 
 	instructor VARCHAR(80), 
 	capacity INTEGER NOT NULL, 
 	PRIMARY KEY (id), 
-	CONSTRAINT uq_section UNIQUE (course_id, semester_id, number), 
+	CONSTRAINT uq_course_section UNIQUE (course_id, term_id, section_code), 
 	FOREIGN KEY(course_id) REFERENCES courses (id), 
-	FOREIGN KEY(semester_id) REFERENCES semesters (id)
+	FOREIGN KEY(term_id) REFERENCES academic_terms (id)
 );
 
 CREATE TABLE schedule_sessions (
 	id INTEGER NOT NULL, 
 	section_id INTEGER NOT NULL, 
 	session_type VARCHAR(15), 
-	day VARCHAR(3) NOT NULL, 
+	day_of_week VARCHAR(3) NOT NULL, 
 	start_time TIME NOT NULL, 
 	end_time TIME NOT NULL, 
 	room VARCHAR(20), 
 	PRIMARY KEY (id), 
-	FOREIGN KEY(section_id) REFERENCES sections (id)
+	FOREIGN KEY(section_id) REFERENCES course_sections (id)
 );
