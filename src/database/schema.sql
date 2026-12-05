@@ -52,6 +52,26 @@ CREATE TABLE users (
 
 CREATE UNIQUE INDEX ix_users_email ON users (email);
 
+-- completed_courses (Ali Mahmoud Ali, FR-13): a student's completed-course records.
+-- Rules (course and term exist, term has started, no duplicate, known grade) are
+-- checked in CompletedCourseRecord before saving.
+CREATE TABLE completed_courses (
+	id INTEGER NOT NULL,
+	student_id INTEGER NOT NULL,
+	course_id INTEGER NOT NULL,
+	term_id INTEGER NOT NULL,
+	grade_id INTEGER,
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+	PRIMARY KEY (id),
+	CONSTRAINT uq_completed_student_course_term UNIQUE (student_id, course_id, term_id),
+	FOREIGN KEY(student_id) REFERENCES users (id) ON DELETE CASCADE,
+	FOREIGN KEY(course_id) REFERENCES courses (id) ON DELETE RESTRICT,
+	FOREIGN KEY(term_id) REFERENCES academic_terms (id) ON DELETE RESTRICT,
+	FOREIGN KEY(grade_id) REFERENCES grading_scale (id) ON DELETE SET NULL
+);
+
+CREATE INDEX ix_completed_courses_student_id ON completed_courses (student_id);
+
 CREATE TABLE course_prerequisites (
 	course_id INTEGER NOT NULL, 
 	prerequisite_id INTEGER NOT NULL, 
