@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('catalog.list_courses') }}">&larr; Back to catalog</a></p>
+
+<h1><span class="code">{{ course.code }}</span> · {{ course.title }}</h1>
+<p class="muted">{{ course.department }} · {{ course.credits }} credit hours</p>
+
+<section class="card">
+  <h2>Description</h2>
+  <p>{{ course.description or "No description available." }}</p>
+</section>
+
+<section class="card">
+  <h2>Prerequisites</h2>
+  {% if course.prerequisites %}
+    <ul class="chips">
+      {% for pre in course.prerequisites | sort(attribute='code') %}
+        <li><a href="{{ url_for('catalog.view_course', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>None required.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Sections{% if term %} · {{ term.name }}{% endif %}</h2>
+  {% if sections %}
+    <table class="table">
+      <thead>
+        <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th></tr>
+      </thead>
+      <tbody>
+        {% for section in sections | sort(attribute='section_code') %}
+          <tr>
+            <td>{{ section.section_code }}</td>
+            <td>{{ section.instructor }}</td>
+            <td>{{ section.capacity }}</td>
+            <td>
+              {% for s in section.ordered_sessions %}
+                <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
+              {% else %}
+                <span class="muted">Schedule not available</span>
+              {% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>This course is not offered this semester.</p>
+  {% endif %}
+</section>
+{% endblock %}
