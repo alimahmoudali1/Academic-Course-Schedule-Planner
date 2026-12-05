@@ -1,7 +1,20 @@
-"""Course model and the catalog queries used by FR-01, FR-02 and FR-03."""
+"""Course model and the catalog queries used by FR-01, FR-02 and FR-03.
+
+The admin rules for FR-16 (create, update, delete) are at the end of the class.
+"""
+import re
+
 from sqlalchemy import or_
+from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
+from src.app.models.results import ValidationResult
+
+SAVE_FAILED = "Save failed. Nothing was changed."
+
+# FR-16: 2 to 5 capital letters, a space and 3 digits, for example "CSAI 203".
+CODE_PATTERN = re.compile(r"^[A-Z]{2,5} \d{3}$")
+MIN_CREDITS, MAX_CREDITS = 1, 6
 
 # Self-referencing many-to-many link: a course can require many courses,
 # and can be required by many courses (SRS 3.3: "prerequisite for Course 0..*").
@@ -98,3 +111,124 @@ class Course(db.Model):
         """Distinct credit-hour values, used to fill the filter drop-down."""
         rows = db.session.query(cls.credits).distinct().order_by(cls.credits)
         return [row[0] for row in rows]
+
+    # ----- FR-16 Manage course catalog (Ziad Massad) -------------------------
+
+    @staticmethod
+    def normalize_code(raw):
+        """Turn "csai203" or " Csai  203 " into "CSAI 203"; other text is only trimmed and uppercased."""
+        text = " ".join(str(raw or "").upper().split())
+        match = re.match(r"^([A-Z]{2,5}) ?(\d{3})$", text)
+        return f"{match.group(1)} {match.group(2)}" if match else text
+
+    @classmethod
+    def find_by_code(cls, code):
+        """The course with this code (any spacing or case), or None."""
+        return cls.query.filter_by(code=cls.normalize_code(code)).first()
+
+    @classmethod
+    def all_for_admin(cls):
+        """Every course, sorted by code (Manage Courses page and course pickers)."""
+        return cls.query.order_by(cls.code).all()
+
+    @staticmethod
+    def _read_fields(title, department, credits, errors):
+        """Check the editable fields; returns them cleaned (or None where invalid)."""
+        title = str(title or "").strip()
+        if not title:
+            errors.append("Title is required.")
+        elif len(title) > 120:
+            errors.append("Title must be at most 120 characters.")
+
+        department = str(department or "").strip().upper()
+        if not department:
+            errors.append("Department is required.")
+        elif len(department) > 10:
+            errors.append("Department must be at most 10 characters.")
+
+        text = str(credits if credits is not None else "").strip()
+        value = int(text) if text.isdigit() else None
+        if value is None or not MIN_CREDITS <= value <= MAX_CREDITS:
+            errors.append(f"Credits must be a whole number from {MIN_CREDITS} to {MAX_CREDITS}.")
+            value = None
+        return title, department, value
+
+    @classmethod
+    def create(cls, code, title, department, credits, description=""):
+        """FR-16 add: check every field, report every reason, save only if all pass."""
+        errors = []
+        code = cls.normalize_code(code)
+        if not code:
+            errors.append("Course code is required.")
+        elif not CODE_PATTERN.match(code):
+            errors.append(
+                f'Course code "{code}" must be 2 to 5 capital letters, a space and 3 digits '
+                "(for example CSAI 203)."
+            )
+        elif cls.find_by_code(code) is not None:
+            errors.append(f"Course {code} already exists.")
+
+        title, department, credits = cls._read_fields(title, department, credits, errors)
+        if errors:
+            return ValidationResult(False, errors)
+
+        course = cls(code=code, title=title, department=department, credits=credits,
+                     description=str(description or "").strip())
+        return _save(lambda: db.session.add(course))
+
+    def update(self, title, department, credits, description=""):
+        """FR-16 edit: the code can't be changed; the old values stay on any error."""
+        errors = []
+        title, department, credits = self._read_fields(title, department, credits, errors)
+        if errors:
+            return ValidationResult(False, errors)
+
+        def apply():
+            self.title = title
+            self.department = department
+            self.credits = credits
+            self.description = str(description or "").strip()
+
+        return _save(apply)
+
+    def usage(self):
+        """What still uses this course: every reason that blocks a delete (FR-16)."""
+        from src.app.models.completed_course_record import CompletedCourseRecord  # avoids a circular import
+
+        reasons = []
+        if self.sections:
+            reasons.append(f"{self.code} has {_plural(len(self.sections), 'section')}.")
+        records = CompletedCourseRecord.query.filter_by(course_id=self.id).count()
+        if records:
+            reasons.append(f"{self.code} is in {_plural(records, 'completed-course record')}.")
+        required_by = sorted(course.code for course in self.required_by)
+        if required_by:
+            reasons.append(f"{self.code} is a prerequisite of {', '.join(required_by)}.")
+        return reasons
+
+    def delete(self):
+        """FR-16 delete: refused while the course is in use; also removes its own prerequisite rules."""
+        reasons = self.usage()
+        if reasons:
+            return ValidationResult(False, [f"{self.code} can't be deleted while it is in use."] + reasons)
+
+        def apply():
+            self.prerequisites = []  # its own rules go with it
+            db.session.delete(self)
+
+        return _save(apply)
+
+
+def _plural(count, word):
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def _save(change):
+    """Apply a change and commit; on a database error roll back so nothing changes."""
+    try:
+        change()
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return ValidationResult(False, [SAVE_FAILED])
+    return ValidationResult(True)

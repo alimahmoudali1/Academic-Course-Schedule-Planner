@@ -33,3 +33,8 @@ class AcademicTerm(db.Model):
             cls.query.filter_by(is_active=True).first()
             or cls.query.order_by(cls.start_date.desc()).first()
         )
+
+    @classmethod
+    def list_all(cls):
+        """Every term, newest first (term pickers on the admin pages, FR-17)."""
+        return cls.query.order_by(cls.start_date.desc()).all()
