@@ -1,6 +1,6 @@
 """Tests for FR-01 (browse), FR-02 (search/filter) and FR-03 (course details)."""
-from src.extensions import db
-from src.models import Course
+from src.app.extensions import db
+from src.app.models import Course
 
 
 # ----- FR-01: Browse Available Courses ---------------------------------------

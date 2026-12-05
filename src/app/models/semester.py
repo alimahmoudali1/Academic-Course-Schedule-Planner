@@ -1,5 +1,5 @@
 """Semester model (for example "Fall 2026")."""
-from src.extensions import db
+from src.app.extensions import db
 
 
 class Semester(db.Model):

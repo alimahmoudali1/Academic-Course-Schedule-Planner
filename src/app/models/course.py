@@ -1,7 +1,7 @@
 """Course model and the catalog queries used by FR-01, FR-02 and FR-03."""
 from sqlalchemy import or_
 
-from src.extensions import db
+from src.app.extensions import db
 
 # Self-referencing many-to-many link: a course can require many courses,
 # and can be required by many courses (SRS 3.3: "prerequisite for Course 0..*").

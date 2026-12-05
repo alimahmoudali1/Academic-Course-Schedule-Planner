@@ -7,8 +7,8 @@ FR-03  View Course Details        -> GET /courses/<id>
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.extensions import db
-from src.models import Course, Semester
+from src.app.extensions import db
+from src.app.models import Course, Semester
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/courses")
 

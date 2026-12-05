@@ -1,17 +1,17 @@
-"""Load the sample data from src/seed_data/*.csv.
+"""Load the sample data from src/app/seed_data/*.csv.
 
 - courses.csv              real Zewail City CSAI courses (2026-2027 course catalog)
 - sections_fall_2026.csv   made-up sections and meeting times for testing
 
-Run with:  flask --app run seed     (or)     python -m src.seed
+Run with:  flask --app run seed     (or)     python -m src.app.seed
 WARNING: this drops and recreates all tables.
 """
 import csv
 import os
 from datetime import time
 
-from src.extensions import db
-from src.models import Course, ScheduleSession, Section, Semester
+from src.app.extensions import db
+from src.app.models import Course, ScheduleSession, Section, Semester
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "seed_data")
 
@@ -89,7 +89,7 @@ def seed_database():
 
 
 if __name__ == "__main__":
-    from src import create_app
+    from src.app import create_app
 
     with create_app().app_context():
         seed_database()

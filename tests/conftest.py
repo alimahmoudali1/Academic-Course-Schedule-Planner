@@ -1,8 +1,8 @@
 import pytest
 
-from src import create_app
-from src.extensions import db
-from src.seed import seed_database
+from src.app import create_app
+from src.app.extensions import db
+from src.app.seed import seed_database
 
 
 @pytest.fixture
