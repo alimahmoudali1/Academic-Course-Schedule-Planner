@@ -3,7 +3,6 @@
 Student and Administrator share one `users` table (single-table inheritance):
 the `role` column says which class a row is.
 """
-import uuid
 from datetime import datetime, timezone
 
 import bcrypt
@@ -16,15 +15,11 @@ ADMIN = "ADMIN"
 ROLES = (STUDENT, ADMIN)
 
 
-def _new_id():
-    return str(uuid.uuid4())
-
-
 class User(db.Model):
     __tablename__ = "users"
     __table_args__ = (db.CheckConstraint(f"role IN {ROLES}", name="ck_users_role"),)
 
-    id = db.Column(db.String(36), primary_key=True, default=_new_id)
+    id = db.Column(db.Integer, primary_key=True)
     university_id = db.Column(db.String(20), unique=True, nullable=False)
     full_name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
