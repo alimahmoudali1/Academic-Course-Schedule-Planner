@@ -1,69 +1,106 @@
 # Academic Course & Schedule Planner
 
-CSAI 203 – Introduction to Software Engineering · Fall 2026 · Zewail City
+CSAI 203 – Introduction to Software Engineering, Fall 2026
+School of Computational Sciences and Artificial Intelligence, Zewail City of Science, Technology and Innovation
 
-A Flask web app where students browse the course catalog, check prerequisites, and build a
-conflict-free semester plan, while administrators manage courses, sections, capacities and
-prerequisites. **Planning only:** it does not do official registration.
+A web application that helps students build a conflict-free semester plan before registration. Students browse and search courses, add sections to one plan per term, and get prerequisite and timetable-conflict checks. They also see a weekly timetable, credit hours, a plan summary and their GPA. Administrators maintain courses, sections, meeting sessions, capacities and prerequisite rules.
 
 ## Team
 
-| Member | ID | Phase 4 features | Branch |
-|---|---|---|---|
-| Ahmed Osama (AI) | 202402401 | FR-01, FR-02, FR-03, project skeleton | `feature/catalog` |
-| Ahmed Osama (SW) | 202400923 | FR-04, FR-05, FR-11 | `feature/planner` |
-| Ali Mahmoud Ali | 202400666 | FR-06, FR-07, FR-13 | `feature/validation` |
-| Ziad Massad | 202401628 | FR-16, FR-17, FR-18 | `feature/admin` |
+| Name | Student ID |
+| --- | --- |
+| Ahmed Osama | 202400923 |
+| Ahmed Osama | 202402401 |
+| Ali Mahmoud Ali | 202400666 |
+| Ziad Massad | 202401628 |
 
-## Setup and run
+## Technology stack
 
-Requires Python 3.10+.
+- Backend: Python, Flask (blueprints), Flask-SQLAlchemy
+- Database: PostgreSQL
+- Frontend: Jinja2 templates, HTML, CSS, plain JavaScript (no frontend framework)
+- Security: bcrypt password hashing, CSRF protection (Flask-WTF)
+- Testing: pytest, pytest-cov
+- Delivery (Phase 5): Docker, GitHub Actions
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-flask --app run seed        # creates planner.db with the Zewail City course data
-python run.py               # http://127.0.0.1:5000
+## Repository structure
+
 ```
+.
+├── .github/
+│   └── pull_request_template.md   Checklist shown on every pull request
+├── docs/
+│   ├── submitted/                 Graded Phase 2 SRS and Phase 3 Design (v1.0)
+│   ├── baseline/                  SRS v1.1 and Design v1.1: the team's working reference
+│   └── diagrams/                  UML and ER diagram sources and images
+├── deployment/                    Docker and server configuration (Phase 5)
+├── src/
+│   ├── app/
+│   │   ├── models/                Model: entities and business rules
+│   │   ├── controllers/           Controller: Flask blueprints and routes
+│   │   ├── views/templates/       View: Jinja2 HTML templates
+│   │   └── static/                CSS, JavaScript and images
+│   └── database/                  schema.sql and seed.sql
+├── tests/
+│   ├── unit/                      Unit tests for models and rules
+│   └── integration/               Tests that go through routes and the database
+├── .env.example                   Environment variables to copy into .env
+├── .gitignore
+└── requirements.txt
+```
+
+The design these folders follow is in `docs/baseline/CSAI203_Design_v1.1.pdf`. Class names, method names and routes in the code must match it.
+
+## Getting started
+
+Requirements: Python 3.11 or newer, PostgreSQL 15 or newer, Git.
+
+```bash
+git clone https://github.com/alimahmoudali1/Academic-Course-Schedule-Planner.git
+cd Academic-Course-Schedule-Planner
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env              # then edit .env with your local values
+```
+
+Create the database, load the Zewail City course data and run the app:
+
+```bash
+flask --app run seed              # creates planner.db with courses and Fall 2026 sections
+python run.py                     # http://127.0.0.1:5000
+```
+
+Without `DATABASE_URL` in `.env` the app uses a local SQLite file (`planner.db`), so PostgreSQL is optional during development.
 
 Run the tests:
 
-```powershell
+```bash
 pytest
 ```
 
-Settings are read from environment variables (see `.env.example`). By default the app uses a
-local SQLite file; set `DATABASE_URL` to use PostgreSQL.
+On Windows, if `flask` or `pip` is blocked, run them through Python: `python -m flask --app run seed`, `python -m pip install -r requirements.txt`.
 
-## Project structure (MVC)
+## How we work with Git
 
-```
-src/
-  __init__.py            create_app(): builds the app and registers blueprints
-  config.py              Development / Testing / Production settings
-  extensions.py          shared SQLAlchemy object
-  seed.py                loads the CSV files in seed_data/
-  seed_data/             real Zewail City CSAI courses + sample Fall 2026 sections
-  models/                MODEL  - SQLAlchemy classes and data queries
-  controllers/           CONTROLLER - one Flask Blueprint per feature area
-  views/templates/       VIEW   - Jinja2 templates
-  views/static/          VIEW   - CSS
-tests/                   pytest tests
-docs/                    SRS, Design document, Phase reports, database schema
-deployment/              deployment notes and configuration
-```
-
-### Adding your feature (for teammates)
-
-1. Put your models in `src/models/` and import them in `src/models/__init__.py`.
-2. Create your blueprint in `src/controllers/<area>_controller.py`.
-3. Register it in `_register_blueprints()` in `src/__init__.py`.
-4. Put templates in `src/views/templates/<area>/` and extend `base.html`.
-5. The navbar shows your link automatically when one of these endpoints exists:
-   `planner.index`, `academic.completed_courses`, `admin.dashboard`.
+- `main` is protected. Nobody pushes to it directly; every change arrives through a pull request.
+- Create one branch per feature from an up-to-date `main`:
+  ```bash
+  git checkout main
+  git pull
+  git checkout -b feature/<name>-<area>      # e.g. feature/ziad-admin-sections
+  ```
+- Commit small and often, with the requirement ID in the message, for example `FR-05: block adding a section that conflicts`.
+- Before opening a pull request, merge the latest `main` into your branch and make sure the tests pass.
+- Fill in the pull request template: requirements covered, what changed, how it was tested.
+- Never delete a branch after it is merged.
+- Never commit `.env`, passwords or keys.
 
 ## Documents
 
-- [SRS](docs/) · [Design Document](docs/) · [Phase 4 Traceability Report](docs/Phase4_Traceability_Report.md)
-- [Database schema](docs/database_schema.sql)
+| Document | File |
+| --- | --- |
+| SRS (submitted, Phase 2) | `docs/submitted/CSAI203_SRS_Final_1.pdf` |
+| Design Document (submitted, Phase 3) | `docs/submitted/Phase3_Design_Document.pdf` |
+| SRS v1.1 (working baseline) | `docs/baseline/CSAI203_SRS_v1.1.pdf` |
+| Design v1.1 (working baseline) | `docs/baseline/CSAI203_Design_v1.1.pdf` |
