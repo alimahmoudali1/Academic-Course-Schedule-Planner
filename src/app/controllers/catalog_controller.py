@@ -7,6 +7,7 @@ FR-03  View Course Details        -> GET /courses/<id>
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.app.controllers.auth_controller import login_required
 from src.app.extensions import db
 from src.app.models import AcademicTerm, Course
 
@@ -14,6 +15,7 @@ catalog_bp = Blueprint("catalog", __name__, url_prefix="/courses")
 
 
 @catalog_bp.route("/")
+@login_required
 def list_courses():
     """FR-01 + FR-02: show the catalog, optionally searched and filtered."""
     keyword = request.args.get("q", "").strip()
@@ -60,6 +62,7 @@ def list_courses():
 
 
 @catalog_bp.route("/<int:course_id>")
+@login_required
 def view_course(course_id):
     """FR-03: show one course with its prerequisites and sections."""
     try:

@@ -2,6 +2,7 @@
 
 - courses.csv              real Zewail City CSAI courses (2026-2027 course catalog)
 - sections_fall_2026.csv   made-up sections and meeting times for testing
+- users.csv                demo accounts for local testing only (passwords are hashed with bcrypt)
 
 Run with:  flask --app run seed     (or)     python -m src.app.seed
 WARNING: this drops and recreates all tables.
@@ -11,7 +12,9 @@ import os
 from datetime import date, time
 
 from src.app.extensions import db
-from src.app.models import AcademicTerm, Course, CourseSection, ScheduleSession
+from src.app.models import (
+    ADMIN, AcademicTerm, Administrator, Course, CourseSection, ScheduleSession, Student,
+)
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "seed_data")
 
@@ -74,6 +77,19 @@ def _load_sections(by_code, term, filename):
         )
 
 
+def _load_users():
+    for row in _read_csv("users.csv"):
+        cls = Administrator if row["role"] == ADMIN else Student
+        user = cls(
+            university_id=row["university_id"],
+            full_name=row["full_name"],
+            email=row["email"].lower(),
+            major=row["major"] or None,
+        )
+        user.set_password(row["password"])
+        db.session.add(user)
+
+
 def seed_database():
     db.drop_all()
     db.create_all()
@@ -89,6 +105,7 @@ def seed_database():
 
     by_code = _load_courses()
     _load_sections(by_code, fall, "sections_fall_2026.csv")
+    _load_users()
 
     db.session.commit()
 

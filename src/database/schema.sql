@@ -36,6 +36,22 @@ CREATE UNIQUE INDEX ix_courses_code ON courses (code);
 
 CREATE INDEX ix_courses_department ON courses (department);
 
+CREATE TABLE users (
+	id INTEGER NOT NULL, 
+	university_id VARCHAR(20) NOT NULL, 
+	full_name VARCHAR(150) NOT NULL, 
+	email VARCHAR(255) NOT NULL, 
+	password_hash VARCHAR(255) NOT NULL, 
+	role VARCHAR(10) NOT NULL, 
+	major VARCHAR(100), 
+	created_at DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	CONSTRAINT ck_users_role CHECK (role IN ('STUDENT', 'ADMIN')), 
+	UNIQUE (university_id)
+);
+
+CREATE UNIQUE INDEX ix_users_email ON users (email);
+
 CREATE TABLE course_prerequisites (
 	course_id INTEGER NOT NULL, 
 	prerequisite_id INTEGER NOT NULL, 
