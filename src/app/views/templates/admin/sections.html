@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage Sections{% endblock %}
+{% block content %}
+{# AdminSectionView (Design v1.1): FR-17 sections with their sessions, FR-18 capacity #}
+<p><a href="{{ url_for('admin_courses.list_courses_admin') }}">&larr; Manage Courses</a></p>
+<h1>Manage Sections</h1>
+
+<form class="search" method="get" action="{{ url_for('admin_sections.list_sections') }}">
+  <select name="term_id" aria-label="Term">
+    <option value="">All terms</option>
+    {% for term in terms %}
+      <option value="{{ term.id }}" {% if term.id == term_id %}selected{% endif %}>{{ term.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="course_id" aria-label="Course">
+    <option value="">All courses</option>
+    {% for course in courses %}
+      <option value="{{ course.id }}" {% if course.id == course_id %}selected{% endif %}>{{ course.code }} · {{ course.title }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Show</button>
+  <a class="btn btn-light" href="{{ url_for('admin_sections.create_section', term_id=term_id, course_id=course_id) }}">Add a section</a>
+</form>
+
+{% if sections %}
+  <table class="table">
+    <thead>
+      <tr><th>Section</th><th>Term</th><th>Instructor</th><th>Sessions</th><th>Capacity</th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for section in sections %}
+        <tr>
+          <td class="code">{{ section.course.code }}-{{ section.section_code }}</td>
+          <td>{{ section.term.name }}</td>
+          <td>{{ section.instructor }}</td>
+          <td>
+            {% for s in section.ordered_sessions %}
+              <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
+            {% endfor %}
+          </td>
+          <td>
+            {# FR-18: capacity is information only; it never limits planning #}
+            <form method="post" action="{{ url_for('admin_sections.set_capacity', section_id=section.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input name="capacity" type="number" min="0" step="1" value="{{ section.capacity }}" style="width: 5em" aria-label="Capacity">
+              <button class="btn btn-small" type="submit">Set</button>
+            </form>
+          </td>
+          <td><a href="{{ url_for('admin_sections.update_section', section_id=section.id) }}">Edit</a></td>
+          <td>
+            <form method="post" action="{{ url_for('admin_sections.delete_section', section_id=section.id) }}"
+                  onsubmit="return confirm('Delete section {{ section.course.code }}-{{ section.section_code }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-light" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty">No sections match. Pick another term or course, or add a section.</div>
+{% endif %}
+{% endblock %}
