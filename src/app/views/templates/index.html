@@ -8,6 +8,10 @@
     {% if term %}Current term: <strong>{{ term.name }}</strong>{% endif %}
     {% if course_count is not none %} · {{ course_count }} courses in the catalog{% endif %}
   </p>
-  <a class="btn" href="{{ url_for('catalog.list_courses') }}">Browse courses</a>
+  {% if g.user %}
+    <a class="btn" href="{{ url_for('catalog.list_courses') }}">Browse courses</a>
+  {% else %}
+    <a class="btn" href="{{ url_for('auth.login') }}">Log in to start</a>
+  {% endif %}
 </section>
 {% endblock %}
