@@ -1,0 +1,44 @@
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Add Course Section</h5>
+    </div>
+
+    <div class="card-body">
+        {% if available_sections %}
+            <form method="POST"
+                  action="{{ url_for('plans.add_section', plan_id=plan.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="section_id" class="form-label">
+                        Available Course Sections
+                    </label>
+
+                    <select name="section_id" id="section_id"
+                            class="form-select" required>
+                        <option value="">Choose a section</option>
+
+                        {% for section in available_sections %}
+                            <option value="{{ section.id }}">
+                                {{ section.course.code }}
+                                - {{ section.course.name }}
+                                | Section {{ section.section_code }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Add to Plan
+                </button>
+            </form>
+        {% else %}
+            <div class="alert alert-info">
+                No more available sections for this term.
+            </div>
+        {% endif %}
+    </div>
+</div>

@@ -1,3 +1,4 @@
+
 """Academic Course & Schedule Planner - Flask application package.
 
 The project follows the Model-View-Controller (MVC) pattern:
@@ -5,12 +6,13 @@ The project follows the Model-View-Controller (MVC) pattern:
     src/app/views/        -> View layer (Jinja2 templates; CSS in src/app/static)
     src/app/controllers/  -> Controller layer (Flask Blueprints that handle requests)
 """
+
 import os
 
 from flask import Flask, render_template
 
 from src.app.config import CONFIGS
-from src.app.extensions import csrf, db
+from src.app.extensions import db
 
 
 def create_app(config_name=None):
@@ -22,10 +24,10 @@ def create_app(config_name=None):
         template_folder="views/templates",
         static_folder="static",
     )
+
     app.config.from_object(CONFIGS[config_name])
 
     db.init_app(app)
-    csrf.init_app(app)
 
     # Import models so SQLAlchemy knows every table before create_all().
     from src.app import models  # noqa: F401
@@ -42,27 +44,21 @@ def create_app(config_name=None):
 
 
 def _register_blueprints(app):
-    """Each team member adds their own Blueprint here."""
+    """Register application blueprints."""
     from src.app.controllers.main_controller import main_bp
-    from src.app.controllers.auth_controller import auth_bp
-    from src.app.controllers.record_controller import records_bp
     from src.app.controllers.catalog_controller import catalog_bp
+    from src.app.controllers.plan_controller import plans_bp
 
     app.register_blueprint(main_bp)
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(records_bp)
     app.register_blueprint(catalog_bp)
-    # Next blueprints (one per member):
-    #   plans_bp     -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
-    #   records_bp   -> Ali Mahmoud Ali    FR-06, FR-07, FR-13
-    #   admin_bp     -> Ziad Massad        FR-16, FR-17, FR-18
+    app.register_blueprint(plans_bp)
+
+    # Next blueprints:
+    # records_bp -> Ali Mahmoud Ali (FR-06, FR-07, FR-13)
+    # admin_bp   -> Ziad Massad (FR-16, FR-17, FR-18)
 
 
 def _register_error_handlers(app):
-    @app.errorhandler(403)
-    def forbidden(error):
-        return render_template("errors/403.html"), 403
-
     @app.errorhandler(404)
     def not_found(error):
         return render_template("errors/404.html"), 404
@@ -75,8 +71,6 @@ def _register_error_handlers(app):
 def _register_template_helpers(app):
     @app.context_processor
     def inject_helpers():
-        # Lets base.html show a nav link only when that member's page exists,
-        # so the navbar never breaks while features are still being merged.
         def has_endpoint(name):
             return name in app.view_functions
 

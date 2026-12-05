@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block title %}Semester Plan Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Semester Plan</h2>
+    <h5 class="text-muted">{{ plan.term.name }}</h5>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Planned Course Sections</h5>
+        </div>
+
+        <div class="card-body">
+            {% if sections %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Section</th>
+                                <th>Instructor</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for section in sections %}
+                                <tr>
+                                    <td>
+                                        {{ section.course.code }}
+                                        - {{ section.course.name }}
+                                    </td>
+                                    <td>{{ section.section_code }}</td>
+                                    <td>{{ section.instructor or "TBA" }}</td>
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ url_for('plans.remove_section', plan_id=plan.id, section_id=section.id) }}">
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Remove this section?')">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    Your semester plan is empty. Add a course section to get started.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if plan.is_editable() %}
+        {% include "plans/_add_to_plan_form.html" %}
+    {% else %}
+        <div class="alert alert-warning mt-3">
+            This plan belongs to a past term and is read-only.
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('plans.new_plan') }}" class="btn btn-secondary mt-3">
+        Create Another Plan
+    </a>
+
+</div>
+{% endblock %}
