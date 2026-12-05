@@ -10,7 +10,7 @@ main_bp = Blueprint("main", __name__)
 @main_bp.route("/")
 def index():
     try:
-        course_count = Course.query.count()
+        course_count = Course.count()
         term = AcademicTerm.get_active()
     except SQLAlchemyError:
         course_count, term = None, None
