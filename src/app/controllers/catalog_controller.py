@@ -8,7 +8,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
-from src.app.models import Course, Semester
+from src.app.models import AcademicTerm, Course
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/courses")
 
@@ -32,7 +32,7 @@ def list_courses():
     filtering = bool(keyword or department or credits is not None)
 
     try:
-        semester = Semester.current()
+        term = AcademicTerm.get_active()
         query = Course.search(keyword=keyword, department=department, credits=credits)
         pagination = query.paginate(
             page=page,
@@ -51,7 +51,7 @@ def list_courses():
         "catalog/list.html",
         courses=pagination.items,
         pagination=pagination,
-        semester=semester,
+        term=term,
         departments=departments,
         credit_values=credit_values,
         keyword=keyword,
@@ -62,11 +62,11 @@ def list_courses():
 
 
 @catalog_bp.route("/<int:course_id>")
-def course_details(course_id):
+def view_course(course_id):
     """FR-03: show one course with its prerequisites and sections."""
     try:
         course = db.session.get(Course, course_id)
-        semester = Semester.current()
+        term = AcademicTerm.get_active()
     except SQLAlchemyError:
         db.session.rollback()
         current_app.logger.exception("Course details query failed")
@@ -80,6 +80,6 @@ def course_details(course_id):
     return render_template(
         "catalog/detail.html",
         course=course,
-        semester=semester,
-        sections=course.sections_in(semester),
+        term=term,
+        sections=course.sections_in(term),
     )

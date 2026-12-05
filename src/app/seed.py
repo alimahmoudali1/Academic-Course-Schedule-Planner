@@ -8,10 +8,10 @@ WARNING: this drops and recreates all tables.
 """
 import csv
 import os
-from datetime import time
+from datetime import date, time
 
 from src.app.extensions import db
-from src.app.models import Course, ScheduleSession, Section, Semester
+from src.app.models import AcademicTerm, Course, CourseSection, ScheduleSession
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "seed_data")
 
@@ -50,15 +50,15 @@ def _load_courses():
     return by_code
 
 
-def _load_sections(by_code, semester, filename):
+def _load_sections(by_code, term, filename):
     sections = {}
     for row in _read_csv(filename):
-        key = (row["course_code"], row["section"])
+        key = (row["course_code"], row["section_code"])
         if key not in sections:
-            sections[key] = Section(
+            sections[key] = CourseSection(
                 course=by_code[row["course_code"]],
-                semester=semester,
-                number=row["section"],
+                term=term,
+                section_code=row["section_code"],
                 instructor=row["instructor"],
                 capacity=int(row["capacity"]),
             )
@@ -66,7 +66,7 @@ def _load_sections(by_code, semester, filename):
         sections[key].sessions.append(
             ScheduleSession(
                 session_type=row["session_type"],
-                day=row["day"],
+                day_of_week=row["day_of_week"],
                 start_time=_to_time(row["start"]),
                 end_time=_to_time(row["end"]),
                 room=row["room"],
@@ -78,8 +78,13 @@ def seed_database():
     db.drop_all()
     db.create_all()
 
-    fall = Semester(name="Fall 2026", is_current=True)
-    spring = Semester(name="Spring 2027", is_current=False)
+    # Approximate term dates; the official academic calendar may differ by a few days.
+    fall = AcademicTerm(
+        name="Fall 2026", start_date=date(2026, 9, 19), end_date=date(2027, 1, 14), is_active=True
+    )
+    spring = AcademicTerm(
+        name="Spring 2027", start_date=date(2027, 2, 6), end_date=date(2027, 6, 3), is_active=False
+    )
     db.session.add_all([fall, spring])
 
     by_code = _load_courses()

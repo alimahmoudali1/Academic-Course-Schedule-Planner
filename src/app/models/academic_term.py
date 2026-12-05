@@ -1,0 +1,31 @@
+"""AcademicTerm model (for example "Fall 2026"), Design v1.1."""
+from datetime import date
+
+from src.app.extensions import db
+
+
+class AcademicTerm(db.Model):
+    __tablename__ = "academic_terms"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(30), unique=True, nullable=False)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    is_active = db.Column(db.Boolean, default=False, nullable=False)
+
+    sections = db.relationship("CourseSection", back_populates="term")
+
+    def __repr__(self):
+        return f"<AcademicTerm {self.name}>"
+
+    def has_ended(self, today=None):
+        """True once the term's end date has passed (used by FR-04 and FR-15)."""
+        return (today or date.today()) > self.end_date
+
+    @classmethod
+    def get_active(cls):
+        """The term marked as active, or the latest one if none is marked."""
+        return (
+            cls.query.filter_by(is_active=True).first()
+            or cls.query.order_by(cls.start_date.desc()).first()
+        )
