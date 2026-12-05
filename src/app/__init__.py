@@ -10,7 +10,7 @@ import os
 from flask import Flask, render_template
 
 from src.app.config import CONFIGS
-from src.app.extensions import db
+from src.app.extensions import csrf, db
 
 
 def create_app(config_name=None):
@@ -25,6 +25,7 @@ def create_app(config_name=None):
     app.config.from_object(CONFIGS[config_name])
 
     db.init_app(app)
+    csrf.init_app(app)
 
     # Import models so SQLAlchemy knows every table before create_all().
     from src.app import models  # noqa: F401
@@ -43,9 +44,11 @@ def create_app(config_name=None):
 def _register_blueprints(app):
     """Each team member adds their own Blueprint here."""
     from src.app.controllers.main_controller import main_bp
+    from src.app.controllers.auth_controller import auth_bp
     from src.app.controllers.catalog_controller import catalog_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
     app.register_blueprint(catalog_bp)
     # Next blueprints (one per member):
     #   plans_bp     -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
@@ -54,6 +57,10 @@ def _register_blueprints(app):
 
 
 def _register_error_handlers(app):
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("errors/403.html"), 403
+
     @app.errorhandler(404)
     def not_found(error):
         return render_template("errors/404.html"), 404

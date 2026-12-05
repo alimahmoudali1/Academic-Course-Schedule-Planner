@@ -30,6 +30,20 @@ main.container { padding-top: 24px; padding-bottom: 40px; min-height: 70vh; }
 .nav a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 6px; }
 .nav a:hover, .nav a.active { background: rgba(255, 255, 255, 0.18); }
 
+/* Account area in the top bar */
+.account { display: flex; align-items: center; gap: 10px; }
+.account form { margin: 0; }
+.account-name { font-size: 0.9rem; opacity: 0.9; }
+.btn-small { padding: 5px 12px; font-size: 0.85rem; }
+.account .btn { background: transparent; border: 1px solid rgba(255, 255, 255, 0.7); color: #fff; }
+
+/* Log in form */
+.auth-card { max-width: 400px; margin: 32px auto; }
+.auth-card form { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.auth-card label { font-weight: 600; font-size: 0.9rem; }
+.auth-card input { padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; margin-bottom: 8px; }
+.auth-card .btn { margin-top: 6px; }
+
 h1 { font-size: 1.6rem; margin: 0 0 6px; }
 h2 { font-size: 1.1rem; margin: 0 0 8px; color: var(--teal); }
 .muted { color: var(--muted); }
