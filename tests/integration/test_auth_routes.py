@@ -79,3 +79,4 @@ def test_login_form_needs_csrf_token():
         assert response.status_code == 400
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()
