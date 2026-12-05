@@ -29,4 +29,13 @@ and meeting times are **made up for testing** and do not describe real Zewail Ci
 - **Built-in clashes for FR-07:** a few sections overlap on purpose. For example, CSAI 201-01,
   CSAI 203-01 and MATH 103-01 all meet Sunday 11:00–13:00.
 
+## `users.csv`: demo accounts (local testing only)
+Two made-up accounts so the app can be tried after seeding. The seed stores only bcrypt
+hashes in the database (NFR-03). Never use these passwords outside local testing.
+
+| Role | Email | Password |
+|---|---|---|
+| Student | student@zewailcity.edu.eg | Student@2026 |
+| Admin | admin@zewailcity.edu.eg | Admin@2026 |
+
 Load everything with `flask --app run seed`.

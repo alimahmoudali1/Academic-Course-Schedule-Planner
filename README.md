@@ -73,6 +73,13 @@ python run.py                     # http://127.0.0.1:5000
 
 Without `DATABASE_URL` in `.env` the app uses a local SQLite file (`planner.db`), so PostgreSQL is optional during development.
 
+Log in with a demo account created by the seed (local testing only):
+
+| Role | Email | Password |
+|---|---|---|
+| Student | student@zewailcity.edu.eg | Student@2026 |
+| Admin | admin@zewailcity.edu.eg | Admin@2026 |
+
 Run the tests:
 
 ```bash

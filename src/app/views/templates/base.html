@@ -27,6 +27,17 @@
              class="{% if request.blueprint == 'admin' %}active{% endif %}">Admin</a>
         {% endif %}
       </nav>
+      <div class="account">
+        {% if g.user %}
+          <span class="account-name">{{ g.user.full_name }}{% if g.user.is_admin() %} · Admin{% endif %}</span>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-small" href="{{ url_for('auth.login') }}">Log in</a>
+        {% endif %}
+      </div>
     </div>
   </header>
 
