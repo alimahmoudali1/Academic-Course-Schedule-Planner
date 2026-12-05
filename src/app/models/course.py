@@ -45,6 +45,16 @@ class Course(db.Model):
     # ----- Catalog queries -------------------------------------------------
 
     @classmethod
+    def find(cls, course_id):
+        """The course with this id, or None."""
+        return db.session.get(cls, course_id)
+
+    @classmethod
+    def count(cls):
+        """Number of courses in the catalog."""
+        return cls.query.count()
+
+    @classmethod
     def search(cls, keyword=None, department=None, credits=None):
         """FR-01 / FR-02: return catalog courses matching the keyword and filters.
 
@@ -69,6 +79,13 @@ class Course(db.Model):
         if credits is not None:
             query = query.filter(cls.credits == credits)
         return query.order_by(cls.code)
+
+    @classmethod
+    def search_page(cls, keyword=None, department=None, credits=None, page=1, per_page=12):
+        """FR-01/FR-02: one page of search results."""
+        return cls.search(keyword, department, credits).paginate(
+            page=page, per_page=per_page, error_out=False
+        )
 
     @classmethod
     def departments(cls):

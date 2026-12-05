@@ -22,6 +22,10 @@ class AcademicTerm(db.Model):
         """True once the term's end date has passed (used by FR-04 and FR-15)."""
         return (today or date.today()) > self.end_date
 
+    def has_started(self, today=None):
+        """True once the term's start date has arrived (used by FR-04 and FR-13)."""
+        return (today or date.today()) >= self.start_date
+
     @classmethod
     def get_active(cls):
         """The term marked as active, or the latest one if none is marked."""

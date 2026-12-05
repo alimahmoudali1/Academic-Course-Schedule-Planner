@@ -48,8 +48,8 @@ def _register_blueprints(app):
     app.register_blueprint(main_bp)
     app.register_blueprint(catalog_bp)
     # Next blueprints (one per member):
-    #   planner_bp   -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
-    #   academic_bp  -> Ali Mahmoud Ali    FR-06, FR-07, FR-13
+    #   plans_bp     -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
+    #   records_bp   -> Ali Mahmoud Ali    FR-06, FR-07, FR-13
     #   admin_bp     -> Ziad Massad        FR-16, FR-17, FR-18
 
 

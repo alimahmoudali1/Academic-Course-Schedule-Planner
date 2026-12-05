@@ -14,13 +14,13 @@
         <a href="{{ url_for('catalog.list_courses') }}"
            class="{% if request.blueprint == 'catalog' %}active{% endif %}">Courses</a>
         {# Teammates' pages appear automatically once their blueprint is registered. #}
-        {% if has_endpoint('planner.index') %}
-          <a href="{{ url_for('planner.index') }}"
-             class="{% if request.blueprint == 'planner' %}active{% endif %}">My Plan</a>
+        {% if has_endpoint('plans.new_plan') %}
+          <a href="{{ url_for('plans.new_plan') }}"
+             class="{% if request.blueprint == 'plans' %}active{% endif %}">My Plan</a>
         {% endif %}
-        {% if has_endpoint('academic.completed_courses') %}
-          <a href="{{ url_for('academic.completed_courses') }}"
-             class="{% if request.blueprint == 'academic' %}active{% endif %}">Completed Courses</a>
+        {% if has_endpoint('records.list_records') %}
+          <a href="{{ url_for('records.list_records') }}"
+             class="{% if request.blueprint == 'records' %}active{% endif %}">Completed Courses</a>
         {% endif %}
         {% if has_endpoint('admin.dashboard') %}
           <a href="{{ url_for('admin.dashboard') }}"

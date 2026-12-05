@@ -33,11 +33,9 @@ def list_courses():
 
     try:
         term = AcademicTerm.get_active()
-        query = Course.search(keyword=keyword, department=department, credits=credits)
-        pagination = query.paginate(
-            page=page,
-            per_page=current_app.config["COURSES_PER_PAGE"],
-            error_out=False,
+        pagination = Course.search_page(
+            keyword=keyword, department=department, credits=credits,
+            page=page, per_page=current_app.config["COURSES_PER_PAGE"],
         )
         departments = Course.departments()
         credit_values = Course.credit_values()
@@ -65,7 +63,7 @@ def list_courses():
 def view_course(course_id):
     """FR-03: show one course with its prerequisites and sections."""
     try:
-        course = db.session.get(Course, course_id)
+        course = Course.find(course_id)
         term = AcademicTerm.get_active()
     except SQLAlchemyError:
         db.session.rollback()
