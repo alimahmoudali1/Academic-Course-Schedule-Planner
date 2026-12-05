@@ -33,3 +33,14 @@ class Conflict:
     day: str
     start: object  # datetime.time: where the overlap starts
     end: object    # datetime.time: where the overlap ends
+
+
+@dataclass
+class ValidationResult:
+    """Outcome of a model action that can be refused (save, add, update, delete).
+
+    ok is True when the action succeeded; otherwise errors holds every reason.
+    """
+
+    ok: bool
+    errors: list = field(default_factory=list)
