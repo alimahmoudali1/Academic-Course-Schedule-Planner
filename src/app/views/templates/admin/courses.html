@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage Courses{% endblock %}
+{% block content %}
+{# AdminCourseView (Design v1.1): FR-16 course table with add, edit and delete #}
+<h1>Manage Courses</h1>
+<p class="muted">
+  <a class="btn" href="{{ url_for('admin_courses.create_course') }}">Add a course</a>
+  <a class="btn btn-light" href="{{ url_for('admin_sections.list_sections') }}">Manage sections</a>
+</p>
+
+{% if courses %}
+  <p class="muted">{{ courses | length }} course{{ '' if courses | length == 1 else 's' }}</p>
+  <table class="table">
+    <thead>
+      <tr><th>Code</th><th>Title</th><th>Dept.</th><th>Credits</th><th>Prerequisites</th><th>Sections</th><th></th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for course in courses %}
+        <tr>
+          <td class="code">{{ course.code }}</td>
+          <td>{{ course.title }}</td>
+          <td>{{ course.department }}</td>
+          <td>{{ course.credits }}</td>
+          <td>{% for pre in course.prerequisites | sort(attribute='code') %}{{ pre.code }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">None</span>{% endfor %}</td>
+          <td><a href="{{ url_for('admin_sections.list_sections', course_id=course.id, term_id='') }}">{{ course.sections | length }}</a></td>
+          <td><a href="{{ url_for('admin_courses.update_course', course_id=course.id) }}">Edit</a></td>
+          <td>
+            <form method="post" action="{{ url_for('admin_courses.delete_course', course_id=course.id) }}"
+                  onsubmit="return confirm('Delete {{ course.code }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small btn-light" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty">No courses yet. Add the first one.</div>
+{% endif %}
+{% endblock %}

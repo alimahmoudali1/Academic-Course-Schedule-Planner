@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{% if section %}Edit {{ section.label }}{% else %}Add a section{% endif %}{% endblock %}
+{% block content %}
+{# AdminSectionView (Design v1.1, SD-6): FR-17 section with its sessions, FR-18 capacity #}
+<p><a href="{{ url_for('admin_sections.list_sections', term_id=form.term_id) }}">&larr; Manage Sections</a></p>
+<h1>{% if section %}Edit {{ section.label }}{% else %}Add a section{% endif %}</h1>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p>Nothing was saved:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<form class="card" method="post"
+      action="{% if section %}{{ url_for('admin_sections.update_section', section_id=section.id) }}{% else %}{{ url_for('admin_sections.create_section') }}{% endif %}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% if section %}
+    <p>Course: <span class="code">{{ section.course.code }}</span> · {{ section.course.title }} · {{ section.term.name }}</p>
+  {% else %}
+    <p>
+      <label for="course_id">Course</label><br>
+      <select id="course_id" name="course_id" required>
+        <option value="">Choose a course</option>
+        {% for course in courses %}
+          <option value="{{ course.id }}" {% if course.id == form.course_id %}selected{% endif %}>{{ course.code }} · {{ course.title }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p>
+      <label for="term_id">Term</label><br>
+      <select id="term_id" name="term_id" required>
+        <option value="">Choose a term</option>
+        {% for term in terms %}
+          <option value="{{ term.id }}" {% if term.id == form.term_id %}selected{% endif %}>{{ term.name }}</option>
+        {% endfor %}
+      </select>
+    </p>
+  {% endif %}
+
+  <p>
+    <label for="section_code">Section code</label><br>
+    <input id="section_code" name="section_code" value="{{ form.section_code or '' }}" placeholder="e.g. 01" required>
+  </p>
+  <p>
+    <label for="instructor">Instructor</label><br>
+    <input id="instructor" name="instructor" value="{{ form.instructor or '' }}" placeholder="TBA">
+  </p>
+  <p>
+    <label for="capacity">Capacity (information only, 0 or more)</label><br>
+    <input id="capacity" name="capacity" type="number" min="0" step="1" value="{{ form.capacity if form.capacity is not none else '' }}" required>
+  </p>
+
+  <h2>Sessions</h2>
+  <p class="muted">At least one session. Empty rows are ignored. Times use 24 hours, e.g. 09:00.</p>
+  <table class="table">
+    <thead><tr><th>Type</th><th>Day</th><th>Start</th><th>End</th><th>Room</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>
+            <select name="session_type" aria-label="Session {{ loop.index }} type">
+              {% for t in session_types %}<option value="{{ t }}" {% if row.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+            </select>
+          </td>
+          <td>
+            <select name="session_day" aria-label="Session {{ loop.index }} day">
+              <option value="">—</option>
+              {% for d in days %}<option value="{{ d }}" {% if row.day == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+            </select>
+          </td>
+          <td><input name="session_start" type="time" value="{{ row.start }}" aria-label="Session {{ loop.index }} start"></td>
+          <td><input name="session_end" type="time" value="{{ row.end }}" aria-label="Session {{ loop.index }} end"></td>
+          <td><input name="session_room" value="{{ row.room }}" size="8" aria-label="Session {{ loop.index }} room"></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><button class="btn" type="submit">Save section</button></p>
+</form>
+{% endblock %}

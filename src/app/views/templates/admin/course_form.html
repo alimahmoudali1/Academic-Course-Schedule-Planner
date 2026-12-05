@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{% if course %}Edit {{ course.code }}{% else %}Add a course{% endif %}{% endblock %}
+{% block content %}
+{# AdminCourseView (Design v1.1): FR-16 add or edit one course #}
+<p><a href="{{ url_for('admin_courses.list_courses_admin') }}">&larr; Manage Courses</a></p>
+<h1>{% if course %}Edit {{ course.code }}{% else %}Add a course{% endif %}</h1>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p>The course was not saved:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<form class="card" method="post"
+      action="{% if course %}{{ url_for('admin_courses.update_course', course_id=course.id) }}{% else %}{{ url_for('admin_courses.create_course') }}{% endif %}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>
+    <label for="code">Course code</label><br>
+    {% if course %}
+      <span class="code">{{ course.code }}</span> <span class="muted">(the code can't be changed)</span>
+    {% else %}
+      <input id="code" name="code" value="{{ form.code or '' }}" placeholder="e.g. CSAI 203" required>
+    {% endif %}
+  </p>
+  <p>
+    <label for="title">Title</label><br>
+    <input id="title" name="title" value="{{ form.title or '' }}" size="50" required>
+  </p>
+  <p>
+    <label for="department">Department</label><br>
+    <input id="department" name="department" value="{{ form.department or '' }}" placeholder="e.g. CSAI" required>
+  </p>
+  <p>
+    <label for="credits">Credit hours (1 to 6)</label><br>
+    <input id="credits" name="credits" type="number" min="1" max="6" step="1" value="{{ form.credits if form.credits is not none else '' }}" required>
+  </p>
+  <p>
+    <label for="description">Description (optional)</label><br>
+    <textarea id="description" name="description" rows="4" cols="60">{{ form.description or '' }}</textarea>
+  </p>
+  <button class="btn" type="submit">Save course</button>
+</form>
+{% endblock %}
