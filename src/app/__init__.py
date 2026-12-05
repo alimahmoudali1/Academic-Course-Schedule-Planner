@@ -46,11 +46,13 @@ def _register_blueprints(app):
     from src.app.controllers.main_controller import main_bp
     from src.app.controllers.auth_controller import auth_bp
     from src.app.controllers.record_controller import records_bp
+    from src.app.controllers.plan_controller import plans_bp
     from src.app.controllers.catalog_controller import catalog_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(records_bp)
+    app.register_blueprint(plans_bp)
     app.register_blueprint(catalog_bp)
     # Next blueprints (one per member):
     #   plans_bp     -> Ahmed Osama (SW)   FR-04, FR-05, FR-11

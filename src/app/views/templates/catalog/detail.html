@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ course.code }}{% endblock %}
 {% block content %}
+{% set can_plan = has_endpoint('plans.add_from_catalog') and g.user and not g.user.is_admin() %}
 <p><a href="{{ url_for('catalog.list_courses') }}">&larr; Back to catalog</a></p>
 
 <h1><span class="code">{{ course.code }}</span> · {{ course.title }}</h1>
@@ -29,7 +30,7 @@
   {% if sections %}
     <table class="table">
       <thead>
-        <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th></tr>
+        <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th>{% if can_plan %}<th></th>{% endif %}</tr>
       </thead>
       <tbody>
         {% for section in sections | sort(attribute='section_code') %}
@@ -44,6 +45,7 @@
                 <span class="muted">Schedule not available</span>
               {% endfor %}
             </td>
+            {% if can_plan %}<td>{% include "plans/_add_to_plan_form.html" %}</td>{% endif %}
           </tr>
         {% endfor %}
       </tbody>
