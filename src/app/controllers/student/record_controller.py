@@ -8,13 +8,14 @@ POST /records/<record_id>/delete  -> delete_record()      after the page's confi
 Only students have completed courses (UC-11 actor), so every route uses
 require_role(STUDENT), which also requires login. A student can only open
 their own records: any other record id gets 403. Every rule is in
-CompletedCourseRecord; this controller reads the form, calls the model and
-shows the result.
+CompletedCourseRecord; this controller reads the form, calls the model for
+changes and the repositories for reads, and shows the result.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from src.app.controllers.auth.auth_controller import current_user, require_role
-from src.app.models import STUDENT, CompletedCourseRecord, GradeScale
+from src.app.models import STUDENT, CompletedCourseRecord
+from src.app.repositories import GradeRepository, RecordRepository
 
 records_bp = Blueprint("records", __name__, url_prefix="/records")
 
@@ -25,9 +26,9 @@ def _render_list(form=None, errors=None, status=200):
     return (
         render_template(
             "records/list.html",
-            records=CompletedCourseRecord.list_for_student(student.id),
-            terms=CompletedCourseRecord.terms_for_form(),
-            grades=GradeScale.all(),
+            records=RecordRepository.list_for_student(student.id),
+            terms=RecordRepository.terms_for_form(),
+            grades=GradeRepository.all(),
             form=form or {},
             errors=errors or [],
         ),
@@ -36,7 +37,7 @@ def _render_list(form=None, errors=None, status=200):
 
 
 def _own_record_or_403(record_id):
-    record = CompletedCourseRecord.find_for_student(record_id, current_user().id)
+    record = RecordRepository.find_for_student(record_id, current_user().id)
     if record is None:
         abort(403)  # someone else's record, or no such record: never reveal which
     return record

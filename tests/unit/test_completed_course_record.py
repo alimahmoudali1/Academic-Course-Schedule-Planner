@@ -11,9 +11,9 @@ from src.app.models.completed_course_record import (
     CompletedCourseRecord,
     normalize_course_code,
 )
-from src.app.models.grade_scale import seed_grading_scale
 from src.app.models.prerequisite_checker import PrerequisiteChecker
 from src.app.models.results import MISSING, SATISFIED, UNDETERMINED
+from src.app.repositories import GradeRepository, RecordRepository
 from tests.conftest import STUDENT_EMAIL
 
 Record = CompletedCourseRecord
@@ -22,7 +22,7 @@ Record = CompletedCourseRecord
 @pytest.fixture
 def ctx(app):
     """Seeded data plus a past term, a future term and the demo student."""
-    seed_grading_scale()
+    GradeRepository.seed()
     today = date.today()
     past = AcademicTerm(name="Past Term", start_date=today - timedelta(days=400),
                         end_date=today - timedelta(days=300))
@@ -35,7 +35,7 @@ def ctx(app):
 
 
 def records_of(student):
-    return Record.list_for_student(student.id)
+    return RecordRepository.list_for_student(student.id)
 
 
 # ----- create: valid cases ------------------------------------------------------
@@ -177,26 +177,26 @@ def test_list_for_student_only_own_records_newest_term_first(ctx):
     Record.create(student.id, "ENGL 156", past.id, "A")
     Record.create(student.id, "ENGL 156", fall.id, "B")
     Record.create(other.id, "ENGL 156", past.id, "A")
-    listed = [(r.term.name, r.course.code) for r in Record.list_for_student(student.id)]
+    listed = [(r.term.name, r.course.code) for r in RecordRepository.list_for_student(student.id)]
     assert listed == [("Fall 2026", "ENGL 156"), ("Past Term", "ENGL 156"), ("Past Term", "ENGL 157")]
-    assert len(Record.list_for_student(other.id)) == 1
+    assert len(RecordRepository.list_for_student(other.id)) == 1
 
 
 def test_find_for_student_hides_other_students_records(ctx):
     student = ctx["student"]
     Record.create(student.id, "ENGL 156", ctx["past"].id, "A")
     [record] = records_of(student)
-    assert Record.find_for_student(record.id, student.id) is record
-    assert Record.find_for_student(record.id, student.id + 1000) is None
-    assert Record.find_for_student(99999, student.id) is None
+    assert RecordRepository.find_for_student(record.id, student.id) is record
+    assert RecordRepository.find_for_student(record.id, student.id + 1000) is None
+    assert RecordRepository.find_for_student(99999, student.id) is None
 
 
 def test_exists(ctx):
     student, past = ctx["student"], ctx["past"]
     course = Course.query.filter_by(code="ENGL 156").one()
-    assert not Record.exists(student.id, course.id, past.id)
+    assert not RecordRepository.exists(student.id, course.id, past.id)
     Record.create(student.id, "ENGL 156", past.id)
-    assert Record.exists(student.id, course.id, past.id)
+    assert RecordRepository.exists(student.id, course.id, past.id)
 
 
 def test_real_records_feed_the_prerequisite_checker(ctx):

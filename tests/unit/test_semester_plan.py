@@ -9,6 +9,7 @@ from src.app.models import (
     AcademicTerm, CompletedCourseRecord, Course, CourseSection, ScheduleSession, SemesterPlan, User,
 )
 from src.app.models.semester_plan import READ_ONLY, SAVE_FAILED
+from src.app.repositories import RecordRepository
 from tests.conftest import STUDENT_EMAIL
 
 
@@ -156,7 +157,7 @@ def test_no_records_blocks_a_course_with_prerequisites(plan):
 def test_missing_prerequisite_blocks_the_add(plan, ctx):
     student = ctx["student"]
     assert CompletedCourseRecord.create(student.id, "ENGL 156", ctx["fall"].id, "F").ok
-    records = CompletedCourseRecord.list_for_student(student.id)
+    records = RecordRepository.list_for_student(student.id)
     result = plan.add_section(seeded("ENGL 157"), records)
     assert result.errors == ["Missing prerequisite(s) for ENGL 157: ENGL 156."]
     assert codes(plan) == []
@@ -165,7 +166,7 @@ def test_missing_prerequisite_blocks_the_add(plan, ctx):
 def test_met_prerequisite_allows_the_add(plan, ctx):
     student = ctx["student"]
     assert CompletedCourseRecord.create(student.id, "ENGL 156", ctx["fall"].id, "B").ok
-    records = CompletedCourseRecord.list_for_student(student.id)
+    records = RecordRepository.list_for_student(student.id)
     assert plan.add_section(seeded("ENGL 157"), records).ok
     assert codes(plan) == ["ENGL 157-01"]
 

@@ -5,7 +5,7 @@ import pytest
 
 from src.app.extensions import db
 from src.app.models import AcademicTerm, CompletedCourseRecord, Student, User
-from src.app.models.grade_scale import seed_grading_scale
+from src.app.repositories import GradeRepository, RecordRepository
 from tests.conftest import STUDENT_EMAIL
 
 EMPTY_STATE = b"You haven't added any completed courses yet."
@@ -13,7 +13,7 @@ EMPTY_STATE = b"You haven't added any completed courses yet."
 
 @pytest.fixture
 def data(app):
-    seed_grading_scale()
+    GradeRepository.seed()
     today = date.today()
     future = AcademicTerm(name="Future Term", start_date=today + timedelta(days=300),
                           end_date=today + timedelta(days=400))
@@ -35,7 +35,7 @@ def add(client, code, term_id, grade=""):
 
 
 def records_of(user):
-    return CompletedCourseRecord.list_for_student(user.id)
+    return RecordRepository.list_for_student(user.id)
 
 
 # ----- access ---------------------------------------------------------------------
