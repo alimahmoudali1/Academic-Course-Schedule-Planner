@@ -13,7 +13,7 @@ shows the result.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from src.app.controllers.auth_controller import current_user, require_role
+from src.app.controllers.auth.auth_controller import current_user, require_role
 from src.app.models import STUDENT, CompletedCourseRecord, GradeScale
 
 records_bp = Blueprint("records", __name__, url_prefix="/records")

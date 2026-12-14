@@ -12,7 +12,7 @@ controller reads the form, calls the model and shows the result.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from src.app.controllers.auth_controller import require_role
+from src.app.controllers.auth.auth_controller import require_role
 from src.app.models import ADMIN, AcademicTerm, Course, CourseSection
 from src.app.models.schedule_session import DAY_ORDER, SESSION_TYPES
 

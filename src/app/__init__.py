@@ -42,14 +42,24 @@ def create_app(config_name=None):
 
 
 def _register_blueprints(app):
-    """Each team member adds their own Blueprint here."""
+    """Register every Blueprint, grouped by domain sub-package (bonus 1A).
+
+    controllers/                 shared: main (home page)
+    controllers/auth/            log in, log out, login_required, require_role
+    controllers/student/         catalog, plans, records
+    controllers/admin/           admin courses, admin sections
+    """
+    # Shared
     from src.app.controllers.main_controller import main_bp
-    from src.app.controllers.auth_controller import auth_bp
-    from src.app.controllers.record_controller import records_bp
-    from src.app.controllers.plan_controller import plans_bp
-    from src.app.controllers.catalog_controller import catalog_bp
-    from src.app.controllers.admin_course_controller import admin_bp, admin_courses_bp
-    from src.app.controllers.admin_section_controller import admin_sections_bp
+    # Authentication domain
+    from src.app.controllers.auth.auth_controller import auth_bp
+    # Student domain
+    from src.app.controllers.student.record_controller import records_bp
+    from src.app.controllers.student.plan_controller import plans_bp
+    from src.app.controllers.student.catalog_controller import catalog_bp
+    # Administrator domain
+    from src.app.controllers.admin.admin_course_controller import admin_bp, admin_courses_bp
+    from src.app.controllers.admin.admin_section_controller import admin_sections_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -59,10 +69,6 @@ def _register_blueprints(app):
     app.register_blueprint(admin_bp)
     app.register_blueprint(admin_courses_bp)
     app.register_blueprint(admin_sections_bp)
-    # Next blueprints (one per member):
-    #   plans_bp     -> Ahmed Osama (SW)   FR-04, FR-05, FR-11
-    #   records_bp   -> Ali Mahmoud Ali    FR-06, FR-07, FR-13
-    #   admin_bp     -> Ziad Massad        FR-16, FR-17, FR-18
 
 
 def _register_error_handlers(app):

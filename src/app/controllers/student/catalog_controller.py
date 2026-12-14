@@ -7,7 +7,7 @@ FR-03  View Course Details        -> GET /courses/<id>
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.app.controllers.auth_controller import login_required
+from src.app.controllers.auth.auth_controller import login_required
 from src.app.extensions import db
 from src.app.models import AcademicTerm, Course
 

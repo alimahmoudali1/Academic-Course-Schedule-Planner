@@ -14,7 +14,7 @@ calls the model and shows the result.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from src.app.controllers.auth_controller import current_user, require_role
+from src.app.controllers.auth.auth_controller import current_user, require_role
 from src.app.models import STUDENT, CompletedCourseRecord, SemesterPlan
 
 plans_bp = Blueprint("plans", __name__, url_prefix="/plans")
