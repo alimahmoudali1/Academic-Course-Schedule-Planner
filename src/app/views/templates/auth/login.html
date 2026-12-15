@@ -1,18 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
-{% block content %}
-{# LoginView (Design v1.1, Figure 9): email, password, one generic error #}
-<div class="auth-card card">
-  <h1>Log in</h1>
-  <p class="muted">Use your university email to plan your semester.</p>
-  <form method="post" action="{{ url_for('auth.login') }}" novalidate>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" value="{{ email }}" autocomplete="username" required autofocus>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn" type="submit">Sign in</button>
-  </form>
+{# Log in (01_Log_in): split layout with no sidebar, so it replaces the whole app layout. #}
+{% block layout %}
+<div class="auth-split">
+  <aside class="auth-aside">
+    <div class="brand">
+      <span class="brand-name">ZEWAIL / CITY</span>
+      <span class="brand-sub">ACADEMIC PLANNER</span>
+    </div>
+    <div>
+      <h2 class="auth-headline">Plan your semester before registration.</h2>
+      <p class="auth-lead">Browse the course catalog, build a conflict-free weekly plan and keep track of your completed courses.</p>
+      <p class="auth-note">CSAI 203 · Planning only, not official registration</p>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    {# LoginView (Design v1.1, Figure 9): email, password, one generic error #}
+    <div class="auth-card card">
+      {% include "_flashes.html" %}
+      <h1>Log in</h1>
+      <p class="muted">Use your university email to plan your semester.</p>
+      <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ email }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="muted small auth-hint">Students go to the Course Catalog after signing in. Admins go to Manage Courses.</p>
+    </div>
+  </main>
 </div>
 {% endblock %}
