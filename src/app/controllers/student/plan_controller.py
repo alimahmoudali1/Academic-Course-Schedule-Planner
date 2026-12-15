@@ -14,8 +14,9 @@ calls the model and shows the result.
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from src.app.controllers.auth_controller import current_user, require_role
-from src.app.models import STUDENT, CompletedCourseRecord, SemesterPlan
+from src.app.controllers.auth.auth_controller import current_user, require_role
+from src.app.models import STUDENT, SemesterPlan
+from src.app.repositories import RecordRepository
 
 plans_bp = Blueprint("plans", __name__, url_prefix="/plans")
 
@@ -43,7 +44,7 @@ def _render_new(errors=None, term_id=None, status=200):
 
 def _add_and_report(plan, section):
     """FR-05: run every check through the model and flash the outcome."""
-    records = CompletedCourseRecord.list_for_student(current_user().id)
+    records = RecordRepository.list_for_student(current_user().id)
     result = plan.add_section(section, records)
     if result.ok:
         flash(f"{section.course.code}-{section.section_code} added to your plan.", "success")

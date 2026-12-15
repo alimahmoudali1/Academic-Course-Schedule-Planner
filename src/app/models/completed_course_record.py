@@ -2,12 +2,11 @@
 
 Records feed FR-06 (prerequisites), FR-10 (GPA) and FR-14 (progress).
 Every FR-13 rule lives here; the controller only passes the form values in
-and shows the ValidationResult errors.
+and shows the ValidationResult errors. Queries and saves go through
+RecordRepository and GradeRepository (src/app/repositories/).
 """
 import re
-from datetime import date, datetime, timezone
-
-from sqlalchemy.exc import SQLAlchemyError
+from datetime import datetime, timezone
 
 from src.app.extensions import db
 from src.app.models.academic_term import AcademicTerm
@@ -61,49 +60,6 @@ class CompletedCourseRecord(db.Model):
     def __repr__(self):
         return f"<CompletedCourseRecord student={self.student_id} course={self.course_id}>"
 
-    # ----- Queries ------------------------------------------------------------
-
-    @classmethod
-    def list_for_student(cls, student_id):
-        """The student's records, most recent term first, then by course code.
-
-        Promised to Ahmed Osama (SW): PlanController passes this list to
-        SemesterPlan.add_section for the prerequisite check.
-        """
-        return (
-            cls.query.filter_by(student_id=student_id)
-            .join(cls.term)
-            .join(cls.course)
-            .order_by(AcademicTerm.start_date.desc(), Course.code)
-            .all()
-        )
-
-    @classmethod
-    def find_for_student(cls, record_id, student_id):
-        """The record only if it belongs to this student, else None (used for the 403 check)."""
-        record = db.session.get(cls, record_id)
-        if record is None or record.student_id != student_id:
-            return None
-        return record
-
-    @staticmethod
-    def terms_for_form(today=None):
-        """Terms a record can be added for: only those that have started, newest first."""
-        today = today or date.today()
-        return (
-            AcademicTerm.query.filter(AcademicTerm.start_date <= today)
-            .order_by(AcademicTerm.start_date.desc())
-            .all()
-        )
-
-    @classmethod
-    def exists(cls, student_id, course_id, term_id, excluding_id=None):
-        """True if the student already has this course in this term."""
-        query = cls.query.filter_by(student_id=student_id, course_id=course_id, term_id=term_id)
-        if excluding_id is not None:
-            query = query.filter(cls.id != excluding_id)
-        return db.session.query(query.exists()).scalar()
-
     # ----- Rules --------------------------------------------------------------
 
     def counts_as_completed(self):
@@ -116,6 +72,7 @@ class CompletedCourseRecord(db.Model):
         if term_id in (None, ""):
             errors.append("Please choose a term.")
             return None
+        # Repository migration per owner: AcademicTerm's owner moves this lookup.
         term = db.session.get(AcademicTerm, term_id)
         if term is None:
             errors.append("The selected term does not exist.")
@@ -127,9 +84,12 @@ class CompletedCourseRecord(db.Model):
     @staticmethod
     def _check_grade(grade_label, errors):
         """An empty grade is allowed; any other label must be on the scale. Returns it or None."""
+        # Imported here, not at the top, to avoid a circular import (the repository imports this model).
+        from src.app.repositories.grade_repository import GradeRepository
+
         if GradeScale.normalize(grade_label) is None:
             return None
-        grade = GradeScale.find(grade_label)
+        grade = GradeRepository.find(grade_label)
         if grade is None:
             errors.append(f"Grade '{str(grade_label).strip()}' is not on the grading scale.")
         return grade
@@ -139,6 +99,9 @@ class CompletedCourseRecord(db.Model):
     @classmethod
     def create(cls, student_id, course_code, term_id, grade_label=None):
         """FR-13 add: validate everything, report every reason, save only if all pass."""
+        # Imported here, not at the top, to avoid a circular import (the repository imports this model).
+        from src.app.repositories.record_repository import RecordRepository
+
         errors = []
 
         code = normalize_course_code(course_code)
@@ -146,29 +109,35 @@ class CompletedCourseRecord(db.Model):
         if not code:
             errors.append("Please enter a course code.")
         else:
-            course = Course.query.filter_by(code=code).first()
+            # Repository migration per owner: Course's owner moves this lookup.
+            course = Course.find_by_code(code)
             if course is None:
                 errors.append(f"Course {code} was not found in the catalog.")
 
         term = cls._check_term(term_id, errors)
         grade = cls._check_grade(grade_label, errors)
 
-        if course and term and cls.exists(student_id, course.id, term.id):
+        if course and term and RecordRepository.exists(student_id, course.id, term.id):
             errors.append(f"You already have a record for {course.code} in {term.name}.")
 
         if errors:
             return ValidationResult(False, errors)
 
         record = cls(student_id=student_id, course=course, term=term, grade=grade)
-        return _save(lambda: db.session.add(record))
+        return RecordRepository.add(record, SAVE_FAILED)
 
     def update(self, term_id, grade_label=None):
         """FR-13 edit: change the term and/or grade; the old values stay on any error."""
+        # Imported here, not at the top, to avoid a circular import (the repository imports this model).
+        from src.app.repositories.record_repository import RecordRepository
+
         errors = []
         term = self._check_term(term_id, errors)
         grade = self._check_grade(grade_label, errors)
 
-        if term and self.exists(self.student_id, self.course_id, term.id, excluding_id=self.id):
+        if term and RecordRepository.exists(
+            self.student_id, self.course_id, term.id, excluding_id=self.id
+        ):
             errors.append(f"You already have a record for {self.course.code} in {term.name}.")
 
         if errors:
@@ -178,19 +147,11 @@ class CompletedCourseRecord(db.Model):
             self.term = term
             self.grade = grade
 
-        return _save(apply)
+        return RecordRepository.save(SAVE_FAILED, apply)
 
     def delete(self):
         """FR-13 delete (the page asks for confirmation first)."""
-        return _save(lambda: db.session.delete(self))
+        # Imported here, not at the top, to avoid a circular import (the repository imports this model).
+        from src.app.repositories.record_repository import RecordRepository
 
-
-def _save(change):
-    """Apply a change and commit; on a database error roll back so nothing is lost."""
-    try:
-        change()
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        return ValidationResult(False, [SAVE_FAILED])
-    return ValidationResult(True)
+        return RecordRepository.delete(self, SAVE_FAILED)

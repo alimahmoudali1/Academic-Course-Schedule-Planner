@@ -1,0 +1,54 @@
+# CI for the Academic Course & Schedule Planner (Phase 5 + bonus 3).
+# Runs on every push and every pull request, on any branch.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # The "testing" config uses an in-memory SQLite database, so no
+      # database service or secrets are needed here.
+      # Coverage target (bonus 3): at least 80% across controllers and repositories.
+      - name: Run the test suite with coverage
+        run: pytest -q --cov=src/app --cov-report=term-missing
+
+  # Phase 5 also requires CI to build the Docker image.
+  # Uncomment this job when the Dockerfile is on main (adjust -f if it is not in the repo root).
+  #
+  # docker:
+  #   name: Build the Docker image
+  #   needs: test
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Check out the code
+  #       uses: actions/checkout@v4
+  #
+  #     - name: Build the image
+  #       run: docker build -f Dockerfile -t academic-course-planner:ci .
+  #
+  #     - name: Check the app starts inside the image
+  #       run: >
+  #         docker run --rm academic-course-planner:ci
+  #         python -c "from src.app import create_app; create_app('testing')"

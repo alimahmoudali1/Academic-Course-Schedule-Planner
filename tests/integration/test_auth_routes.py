@@ -2,7 +2,7 @@
 from flask import session
 
 from src.app import create_app
-from src.app.controllers.auth_controller import require_role
+from src.app.controllers.auth.auth_controller import require_role
 from src.app.extensions import db
 from src.app.models import ADMIN
 from src.app.seed import seed_database

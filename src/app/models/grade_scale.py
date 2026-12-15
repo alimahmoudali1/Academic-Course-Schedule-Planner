@@ -2,11 +2,9 @@
 
 Used by FR-13 (a completed record's optional grade must exist here),
 FR-06 (an F record does not meet a prerequisite) and FR-10 (GPA points).
+Queries and the seed are in GradeRepository (src/app/repositories/grade_repository.py).
 """
-from decimal import Decimal
-
 from sqlalchemy import false
-from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
 
@@ -46,41 +44,3 @@ class GradeScale(db.Model):
             return None
         label = str(label).strip().upper()
         return label or None
-
-    @classmethod
-    def find(cls, label):
-        """The grade with this label (case and spaces ignored), or None if unknown."""
-        label = cls.normalize(label)
-        if label is None:
-            return None
-        return cls.query.filter_by(grade_label=label).first()
-
-    @classmethod
-    def all(cls):
-        """Every grade, best first (A ... F), pass/fail grades last; fills the grade drop-down."""
-        return cls.query.order_by(
-            cls.is_pass_fail, cls.grade_points.desc(), cls.grade_label
-        ).all()
-
-
-def seed_grading_scale():
-    """Insert the Appendix A grades that are not in the table yet.
-
-    Safe to run more than once: existing labels are left as they are,
-    so an edited grade is never overwritten. Called from seed_database().
-    """
-    existing = {grade.grade_label for grade in GradeScale.query.all()}
-    for label, points, is_pass_fail in GRADING_SCALE:
-        if label not in existing:
-            db.session.add(
-                GradeScale(
-                    grade_label=label,
-                    grade_points=Decimal(points),
-                    is_pass_fail=is_pass_fail,
-                )
-            )
-    try:
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        raise

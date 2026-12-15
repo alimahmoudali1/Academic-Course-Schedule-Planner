@@ -107,8 +107,8 @@ def seed_database():
     _load_sections(by_code, fall, "sections_fall_2026.csv")
     _load_users()
 
-    from src.app.models.grade_scale import seed_grading_scale
-    seed_grading_scale()
+    from src.app.repositories.grade_repository import GradeRepository
+    GradeRepository.seed()
 
     db.session.commit()
 
