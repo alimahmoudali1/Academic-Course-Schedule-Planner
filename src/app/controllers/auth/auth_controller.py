@@ -2,6 +2,7 @@
 
 GET, POST /login   -> log in with email and password
 POST      /logout  -> end the session
+GET, POST /account/password -> change your own password (FR-21, any logged-in user)
 
 Other controllers protect their routes with:
     @login_required             any logged-in user
@@ -16,6 +17,7 @@ from flask import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
+from src.app.models.user import PASSWORD_CHANGED
 from src.app.repositories import UserRepository
 
 auth_bp = Blueprint("auth", __name__)
@@ -130,3 +132,22 @@ def logout():
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("auth.login"))
+
+
+@auth_bp.route("/account/password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    """FR-21: the rules are in User.change_password; this only reads the form and reports."""
+    if request.method == "POST":
+        result = current_user().change_password(
+            request.form.get("current_password", ""),
+            request.form.get("new_password", ""),
+            request.form.get("confirm_password", ""),
+        )
+        if result.ok:
+            flash(PASSWORD_CHANGED, "success")  # the session is kept: the user stays logged in
+            return redirect(url_for("auth.change_password"))
+        for error in result.errors:
+            flash(error, "error")
+        return render_template("auth/change_password.html"), 400
+    return render_template("auth/change_password.html")

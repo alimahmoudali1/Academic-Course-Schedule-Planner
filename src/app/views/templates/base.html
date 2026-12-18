@@ -103,6 +103,7 @@
         {% set term_label = active_term() %}
         {% if term_label %}<span class="pill">{{ term_label.name }}</span>{% endif %}
         <span class="topbar-user">{{ g.user.full_name }}{% if is_admin %} · Admin{% endif %}</span>
+        <a class="topbar-link" href="{{ url_for('auth.change_password') }}">Change password</a>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-secondary btn-sm" type="submit">Log out</button>
