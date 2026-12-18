@@ -61,3 +61,33 @@ GitHub Actions builds it on every push (the `docker` job in `.github/workflows/c
 `GET /health` returns `{"status": "ok"}` with 200 when the app and its database answer,
 and `{"status": "unavailable"}` with 503 when the database is down. No login is needed.
 Docker's `HEALTHCHECK` uses it to mark the container healthy or unhealthy.
+
+## NFR-04 evidence (availability)
+
+**Uptime run.** `deployment/monitor_health.py` requests `/health` every 60 s and appends
+`timestamp,status,latency_ms` to `docs/testing/nfr04_health.csv` (`status` is the HTTP code,
+or `error` when the server did not answer). Run it from the repository root:
+
+```bash
+python deployment/monitor_health.py                                    # local server, port 5000
+python deployment/monitor_health.py --url http://localhost:8000/health # the Docker container
+python deployment/monitor_health.py --summary                          # uptime %, gaps, mean latency
+```
+
+`--summary` reports the time covered, the checks that ran against the number expected,
+the uptime % of the checks that ran, and the monitoring gaps (two checks more than
+2 minutes apart, e.g. the laptop was asleep) with the total missing time.
+
+Limits of our run, stated honestly:
+- It ran against the **local server** (`python run.py` style, Flask's built-in server with
+  SQLite), not the Docker container: Docker was not available on the machine we used.
+  The container itself is built and checked on every push by the `docker` CI job,
+  which starts it and waits for `/health` to answer 200.
+- It is **much shorter than the 7 days** in the SRS (it started on 18 Dec 2026 and
+  ends at the deadline). Gaps are monitoring gaps, not downtime, and are listed by `--summary`.
+
+**Forced-error tests.** `tests/integration/test_nfr04_forced_errors.py` makes the database
+commit fail during add section (FR-05) and the admin section create and edit (FR-17),
+sends the real request, and checks that the user sees the model's "Save failed" message
+and the stored data is exactly as before. Change section (FR-12) gets the same test once
+that route is on `main`.
