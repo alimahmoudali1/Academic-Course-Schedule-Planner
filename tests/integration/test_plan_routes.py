@@ -5,8 +5,9 @@ import pytest
 
 from src.app.extensions import db
 from src.app.models import (
-    AcademicTerm, Course, CourseSection, ScheduleSession, SemesterPlan, Student, User,
+    AcademicTerm, Course, CourseSection, ScheduleSession, SemesterPlan, Student,
 )
+from src.app.repositories import UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 
@@ -21,7 +22,7 @@ def data(app):
     db.session.add_all([past, other])
     db.session.commit()
     return {
-        "student": User.find_by_email(STUDENT_EMAIL),
+        "student": UserRepository.find_by_email(STUDENT_EMAIL),
         "other": other,
         "fall": AcademicTerm.query.filter_by(name="Fall 2026").one(),
         "past": past,

@@ -4,8 +4,9 @@ from datetime import date, timedelta
 import pytest
 
 from src.app.extensions import db
-from src.app.models import AcademicTerm, CompletedCourseRecord, Student, User
+from src.app.models import AcademicTerm, CompletedCourseRecord, Student
 from src.app.repositories import GradeRepository, RecordRepository
+from src.app.repositories import UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 EMPTY_STATE = b"You haven't added any completed courses yet."
@@ -23,7 +24,7 @@ def data(app):
     db.session.add_all([future, other])
     db.session.commit()
     return {
-        "student": User.find_by_email(STUDENT_EMAIL),
+        "student": UserRepository.find_by_email(STUDENT_EMAIL),
         "other": other,
         "fall": AcademicTerm.query.filter_by(name="Fall 2026").one(),  # already started
         "future": future,

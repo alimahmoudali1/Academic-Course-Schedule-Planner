@@ -1,5 +1,6 @@
 """Unit tests for the User model (NFR-03: bcrypt hashes only)."""
 from src.app.models import Administrator, Student, User
+from src.app.repositories import UserRepository
 
 
 def test_password_is_hashed(app):
@@ -19,10 +20,10 @@ def test_check_password_accepts_only_the_right_one(app):
 
 
 def test_seeded_users_have_roles_and_no_plaintext(app):
-    student = User.find_by_email("STUDENT@zewailcity.edu.eg")  # case-insensitive
-    admin = User.find_by_email("admin@zewailcity.edu.eg")
+    student = UserRepository.find_by_email("STUDENT@zewailcity.edu.eg")  # case-insensitive
+    admin = UserRepository.find_by_email("admin@zewailcity.edu.eg")
     assert isinstance(student, Student) and not student.is_admin()
     assert isinstance(admin, Administrator) and admin.is_admin()
     for user in User.query.all():
         assert user.password_hash.startswith("$2")
-    assert User.find_by_email("nobody@zewailcity.edu.eg") is None
+    assert UserRepository.find_by_email("nobody@zewailcity.edu.eg") is None
