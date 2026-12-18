@@ -1,71 +1,96 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Courses{% endblock %}
+{% block breadcrumb %}Workspace / Course Catalog{% endblock %}
 {% block content %}
-<h1>Course Catalog</h1>
-{% if term %}<p class="muted">Sections shown for {{ term.name }}</p>{% endif %}
+<header class="page-header">
+  <div>
+    {% if term %}<div class="eyebrow">{{ term.name }}</div>{% endif %}
+    <h1>Course Catalog</h1>
+    {% if term %}<p class="subtitle">Sections shown for {{ term.name }}</p>{% endif %}
+  </div>
+</header>
 
 {# FR-02: search by code or title, filter by department and credit hours #}
-<form class="search" method="get" action="{{ url_for('catalog.list_courses') }}">
-  <input type="search" name="q" value="{{ keyword }}" placeholder="Search by code or title, e.g. CSAI 203"
-         aria-label="Search courses">
-  <select name="department" aria-label="Department">
-    <option value="">All departments</option>
-    {% for d in departments %}
-      <option value="{{ d }}" {% if d == department %}selected{% endif %}>{{ d }}</option>
-    {% endfor %}
-  </select>
-  <select name="credits" aria-label="Credit hours">
-    <option value="">Any credits</option>
-    {% for c in credit_values %}
-      <option value="{{ c }}" {% if c == credits %}selected{% endif %}>{{ c }} credits</option>
-    {% endfor %}
-  </select>
-  <button class="btn" type="submit">Search</button>
-  {% if filtering %}<a class="btn btn-light" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>{% endif %}
+<form class="card form-row" method="get" action="{{ url_for('catalog.list_courses') }}">
+  <div class="field field-wide">
+    <label for="q">Search courses</label>
+    <input id="q" type="search" name="q" value="{{ keyword }}" placeholder="Search by code or title, e.g. CSAI 203">
+  </div>
+  <div class="field">
+    <label for="department">Department</label>
+    <select id="department" name="department">
+      <option value="">All departments</option>
+      {% for d in departments %}
+        <option value="{{ d }}" {% if d == department %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="credits">Credit hours</label>
+    <select id="credits" name="credits">
+      <option value="">Any credits</option>
+      {% for c in credit_values %}
+        <option value="{{ c }}" {% if c == credits %}selected{% endif %}>{{ c }} credits</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions">
+    {% if filtering %}<a class="btn btn-secondary" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>{% endif %}
+    <button class="btn btn-primary" type="submit">Search</button>
+  </div>
 </form>
 
 {% if courses %}
-  <p class="muted">{{ pagination.total }} course{{ '' if pagination.total == 1 else 's' }} found</p>
-  <table class="table">
-    <thead>
-      <tr><th>Code</th><th>Title</th><th>Dept.</th><th>Credits</th><th>Sections</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for course in courses %}
-        {% set n = course.sections_in(term) | length %}
-        <tr>
-          <td class="code">{{ course.code }}</td>
-          <td>{{ course.title }}</td>
-          <td>{{ course.department }}</td>
-          <td>{{ course.credits }}</td>
-          <td>{% if n %}{{ n }}{% else %}<span class="muted">Not offered this term</span>{% endif %}</td>
-          <td><a href="{{ url_for('catalog.view_course', course_id=course.id) }}">Details</a></td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <section class="card">
+    <h2>{{ pagination.total }} course{{ '' if pagination.total == 1 else 's' }} found</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Dept.</th><th>Credits</th><th>Sections</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for course in courses %}
+            {% set n = course.sections_in(term) | length %}
+            <tr>
+              <td class="code">{{ course.code }}</td>
+              <td>{{ course.title }}</td>
+              <td>{{ course.department }}</td>
+              <td>{{ course.credits }}</td>
+              <td>{% if n %}{{ n }}{% else %}<span class="badge badge-warning">Not offered this term</span>{% endif %}</td>
+              <td><a href="{{ url_for('catalog.view_course', course_id=course.id) }}">Details {{ icon("arrow-right", "inline-icon") }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  {% if pagination.pages > 1 %}
-    <nav class="pager">
-      {% set args = {'q': keyword, 'department': department or '', 'credits': credits if credits is not none else ''} %}
-      {% if pagination.has_prev %}
-        <a href="{{ url_for('catalog.list_courses', page=pagination.prev_num, **args) }}">&larr; Previous</a>
-      {% endif %}
-      <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
-      {% if pagination.has_next %}
-        <a href="{{ url_for('catalog.list_courses', page=pagination.next_num, **args) }}">Next &rarr;</a>
-      {% endif %}
-    </nav>
-  {% endif %}
+    {% if pagination.pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% set args = {'q': keyword, 'department': department or '', 'credits': credits if credits is not none else ''} %}
+        <span>
+          {% if pagination.has_prev %}
+            <a href="{{ url_for('catalog.list_courses', page=pagination.prev_num, **args) }}">&larr; Previous</a>
+          {% endif %}
+        </span>
+        <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        <span>
+          {% if pagination.has_next %}
+            <a href="{{ url_for('catalog.list_courses', page=pagination.next_num, **args) }}">Next &rarr;</a>
+          {% endif %}
+        </span>
+      </nav>
+    {% endif %}
+  </section>
 
 {% elif filtering %}
   {# FR-02 alternative flow: no matches #}
-  <div class="empty">
+  <div class="empty-state">
     <p>No courses match your search.</p>
-    <a class="btn btn-light" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>
+    <a class="btn btn-secondary" href="{{ url_for('catalog.list_courses') }}">Clear filters</a>
   </div>
 {% else %}
   {# FR-01 alternative flow: empty catalog #}
-  <div class="empty">No courses yet.</div>
+  <div class="empty-state">No courses yet.</div>
 {% endif %}
 {% endblock %}

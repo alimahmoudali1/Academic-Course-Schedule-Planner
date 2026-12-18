@@ -1,13 +1,21 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Plan · {{ plan.term.name }}{% endblock %}
+{% block breadcrumb %}Workspace / My Plans / {{ plan.term.name }}{% endblock %}
 {% block content %}
 {# PlannerView (Design v1.1): FR-05 add a section, FR-11 remove a section #}
-<p><a href="{{ url_for('plans.new_plan') }}">&larr; My plans</a></p>
-<h1>Plan · {{ plan.term.name }}</h1>
-<p class="muted">
-  {{ sections | length }} section{{ '' if sections | length == 1 else 's' }} · {{ plan.total_credits() }} credit hours
-  {% if not editable %} · Plans for past terms are read-only.{% endif %}
-</p>
+<a class="back-link" href="{{ url_for('plans.new_plan') }}">{{ icon("arrow-left", "inline-icon") }} My plans</a>
+
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ plan.term.name }} · {{ plan.term.start_date.strftime('%b %d, %Y') }} – {{ plan.term.end_date.strftime('%b %d, %Y') }}</div>
+    <h1>Plan · {{ plan.term.name }}</h1>
+    <p class="subtitle">
+      {{ sections | length }} section{{ '' if sections | length == 1 else 's' }} · {{ plan.total_credits() }} credit hours
+      {% if not editable %} · Plans for past terms are read-only.{% endif %}
+    </p>
+  </div>
+</header>
 
 {% if conflicts %}
   {# A section's times can change after it was added (FR-17), so show any clash that now exists. #}
@@ -23,59 +31,70 @@
   </div>
 {% endif %}
 
-{% if sections %}
-  <table class="table">
-    <thead>
-      <tr><th>Code</th><th>Title</th><th>Section</th><th>Credits</th><th>Schedule</th>{% if editable %}<th></th>{% endif %}</tr>
-    </thead>
-    <tbody>
-      {% for section in sections %}
-        <tr>
-          <td class="code"><a href="{{ url_for('catalog.view_course', course_id=section.course.id) }}">{{ section.course.code }}</a></td>
-          <td>{{ section.course.title }}</td>
-          <td>{{ section.section_code }}</td>
-          <td>{{ section.course.credits }}</td>
-          <td>
-            {% for s in section.ordered_sessions %}
-              <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }}</div>
-            {% endfor %}
-          </td>
-          {% if editable %}
-            <td>
-              <form method="post"
-                    action="{{ url_for('plans.remove_section', plan_id=plan.id, section_id=section.id) }}"
-                    onsubmit="return confirm('Remove {{ section.course.code }}-{{ section.section_code }} from your plan?');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn btn-small btn-light" type="submit">Remove</button>
-              </form>
-            </td>
-          {% endif %}
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <div class="empty">Your plan is empty. Add sections from the course catalog.</div>
-{% endif %}
+<section class="card">
+  {% if sections %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Section</th><th>Credits</th><th>Schedule</th>{% if editable %}<th></th>{% endif %}</tr>
+        </thead>
+        <tbody>
+          {% for section in sections %}
+            <tr>
+              <td class="code"><a href="{{ url_for('catalog.view_course', course_id=section.course.id) }}">{{ section.course.code }}</a></td>
+              <td>{{ section.course.title }}</td>
+              <td>{{ section.section_code }}</td>
+              <td>{{ section.course.credits }}</td>
+              <td>
+                <div class="sessions">
+                  {% for s in section.ordered_sessions %}
+                    <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }}</div>
+                  {% endfor %}
+                </div>
+              </td>
+              {% if editable %}
+                <td>
+                  <form method="post"
+                        action="{{ url_for('plans.remove_section', plan_id=plan.id, section_id=section.id) }}"
+                        onsubmit="return confirm('Remove {{ section.course.code }}-{{ section.section_code }} from your plan?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+                  </form>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">Your plan is empty. Add sections from the course catalog.</div>
+  {% endif %}
+</section>
 
 {% if editable %}
   <section class="card">
     <h2>Add a section</h2>
     {% if available %}
-      <form class="search" method="post" action="{{ url_for('plans.add_section', plan_id=plan.id) }}">
+      <form class="form-row" method="post" action="{{ url_for('plans.add_section', plan_id=plan.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <select name="section_id" aria-label="Section" required>
-          <option value="">Choose a section</option>
-          {% for section in available %}
-            <option value="{{ section.id }}">
-              {{ section.course.code }}-{{ section.section_code }} · {{ section.course.title }} ·
-              {% for s in section.ordered_sessions %}{{ s.day_of_week }} {{ s.time_range() }}{% if not loop.last %}, {% endif %}{% endfor %}
-            </option>
-          {% endfor %}
-        </select>
-        <button class="btn" type="submit">Add to plan</button>
+        <div class="field field-wide">
+          <label for="section_id">Section</label>
+          <select id="section_id" name="section_id" required>
+            <option value="">Choose a section</option>
+            {% for section in available %}
+              <option value="{{ section.id }}">
+                {{ section.course.code }}-{{ section.section_code }} · {{ section.course.title }} ·
+                {% for s in section.ordered_sessions %}{{ s.day_of_week }} {{ s.time_range() }}{% if not loop.last %}, {% endif %}{% endfor %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Add to plan</button>
+        </div>
       </form>
-      <p class="muted">Each section is checked for duplicates, prerequisites and time conflicts before it is added.</p>
+      <p class="field-hint form-note">Each section is checked for duplicates, prerequisites and time conflicts before it is added.</p>
     {% else %}
       <p class="muted">There are no more sections offered in {{ plan.term.name }}.</p>
     {% endif %}

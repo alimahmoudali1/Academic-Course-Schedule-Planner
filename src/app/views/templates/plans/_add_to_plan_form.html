@@ -2,5 +2,5 @@
 <form method="post" action="{{ url_for('plans.add_from_catalog') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="section_id" value="{{ section.id }}">
-  <button class="btn btn-small" type="submit">Add to plan</button>
+  <button class="btn btn-primary btn-sm" type="submit">Add to plan</button>
 </form>

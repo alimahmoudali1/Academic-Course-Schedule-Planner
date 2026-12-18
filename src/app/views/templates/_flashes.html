@@ -1,0 +1,11 @@
+{# Flash messages (DS4, S4): one block for every page, coloured by category:
+   success = green, error = red, warning = amber, info = blue. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert"><span>{{ message }}</span></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
