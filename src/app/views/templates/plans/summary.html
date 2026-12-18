@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Plan Summary · {{ summary.term.name }}{% endblock %}
+{% block breadcrumb %}Workspace / My Plans / {{ summary.term.name }} / Summary{% endblock %}
+{% block content %}
+{# SummaryView (Design v1.1, SD-4): FR-20 read-only plan summary, with FR-09 credits and FR-07 conflicts #}
+{% set n_courses = summary.sections | length %}
+{% set n_conflicts = summary.conflicts | length %}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ summary.term.name }}</div>
+    <h1>Plan Summary</h1>
+    <p class="subtitle">A read-only view of your plan, ready to take to registration.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">Back to plan</a>
+  </div>
+</header>
+
+<div class="grid grid-3">
+  <section class="card">
+    <div class="field-label">Courses</div>
+    <h2>{{ n_courses }}</h2>
+    <p class="muted small">in this plan</p>
+  </section>
+  <section class="card">
+    <div class="field-label">Total credit hours</div>
+    <h2>{{ summary.total_credits }}</h2>
+    <p class="muted small">credit hours</p>
+  </section>
+  <section class="card">
+    <div class="field-label">Plan checks</div>
+    <h2>
+      {% if summary.has_conflicts() %}
+        <span class="badge badge-error">{{ n_conflicts }} time conflict{{ '' if n_conflicts == 1 else 's' }}</span>
+      {% else %}
+        <span class="badge badge-success">No time conflicts</span>
+      {% endif %}
+    </h2>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Courses in this plan</h2>
+  {% if summary.is_empty() %}
+    <div class="empty-state">No courses yet</div>
+  {% else %}
+    {% if summary.has_conflicts() %}
+      <div class="flash flash-error" role="alert">
+        <p>These sessions overlap:</p>
+        <ul>
+          {% for c in summary.conflicts %}
+            <li>{{ c.section_a.course.code }}-{{ c.section_a.section_code }} and
+                {{ c.section_b.course.code }}-{{ c.section_b.section_code }} on
+                {{ c.day }} {{ c.start.strftime('%H:%M') }}–{{ c.end.strftime('%H:%M') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Course</th><th>Instructor</th><th>Schedule</th><th>Credits</th></tr>
+        </thead>
+        <tbody>
+          {% for section in summary.sections %}
+            <tr>
+              <td>
+                <div class="code">{{ section.course.code }}-{{ section.section_code }}</div>
+                <div class="muted small">{{ section.course.title }}</div>
+              </td>
+              <td>{{ section.instructor }}</td>
+              <td>
+                <div class="sessions">
+                  {% for s in section.ordered_sessions %}
+                    <div>{{ s.session_type }} · {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>{{ section.course.credits }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3"><strong>Total</strong></td><td><strong>{{ summary.total_credits }}</strong></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+<p class="muted">Planning only. This does not register you in any course.</p>
+{% endblock %}

@@ -1,5 +1,5 @@
 """Plan controller (FR-04 Create a semester plan, FR-05 Add a section, FR-08 Weekly timetable,
-FR-11 Remove a section).
+FR-11 Remove a section, FR-20 Plan summary).
 
 GET  /plans/new                                   -> new_plan()          my plans + create form
 POST /plans                                       -> create_plan()       FR-04
@@ -8,6 +8,7 @@ POST /plans/<plan_id>/sections                    -> add_section()       FR-05 (
 POST /plans/<plan_id>/sections/<section_id>/delete-> remove_section()    FR-11
 POST /plans/add                                   -> add_from_catalog()  "Add to plan" on a course page
 GET  /plans/<plan_id>/timetable                   -> view_timetable()    FR-08 weekly grid
+GET  /plans/<plan_id>/summary                     -> view_summary()      FR-20 read-only summary
 
 Only students have plans, so every route uses require_role(STUDENT), which
 also requires login. A student can only open their own plans: any other plan
@@ -18,6 +19,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from src.app.controllers.auth.auth_controller import current_user, require_role
 from src.app.models import STUDENT, SemesterPlan
+from src.app.models.plan_summary import build_summary
 from src.app.models.timetable import build_timetable
 from src.app.repositories import RecordRepository
 
@@ -150,3 +152,11 @@ def view_timetable(plan_id):
         timetable=build_timetable(plan.ordered_sections()),
         total_credits=plan.total_credits(),
     )
+
+
+@plans_bp.route("/<int:plan_id>/summary", methods=["GET"])
+@require_role(STUDENT)
+def view_summary(plan_id):
+    """FR-20 (SD-4): a read-only summary of the plan. Generating it never changes data."""
+    plan = _own_plan_or_403(plan_id)
+    return render_template("plans/summary.html", plan=plan, summary=build_summary(plan))

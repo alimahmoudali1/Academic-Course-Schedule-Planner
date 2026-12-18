@@ -44,3 +44,19 @@ class ValidationResult:
 
     ok: bool
     errors: list = field(default_factory=list)
+
+
+@dataclass
+class PlanSummary:
+    """Read-only summary of a semester plan (FR-20, SD-4). Generating it never changes data."""
+
+    term: object
+    sections: list = field(default_factory=list)    # planned sections, by course code
+    total_credits: int = 0                          # FR-09
+    conflicts: list = field(default_factory=list)   # FR-07, every conflicting pair once
+
+    def is_empty(self):
+        return not self.sections
+
+    def has_conflicts(self):
+        return bool(self.conflicts)
