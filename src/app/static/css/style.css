@@ -346,6 +346,58 @@ ul { margin: 0 0 var(--s3); padding-left: 20px; }
 /* Sessions listed inside a table cell */
 .sessions { display: flex; flex-direction: column; gap: 2px; }
 
+/* ----- Weekly timetable grid (07_Weekly_Timetable, FR-08) ---------------------
+   Column 1 = hours, columns 2..8 = Sat..Fri. Row 1 = day names, then one row per
+   15 minutes (--tt-row), and a last empty row that holds the final hour label. */
+.tt-card { overflow-x: auto; }
+.tt-grid {
+  --tt-row: 14px;
+  display: grid;
+  grid-template-columns: 56px repeat(7, minmax(96px, 1fr));
+  grid-template-rows: 36px repeat(var(--tt-rows), var(--tt-row)) 0;
+  min-width: 760px;
+}
+.tt-day-head { grid-row: 1; text-align: center; color: var(--muted); font-weight: 500; }
+.tt-day-col {
+  grid-row: 2 / -2;
+  border-left: 1px solid var(--line);
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px calc(var(--tt-row) * 4));
+}
+.tt-day-col.is-last { border-right: 1px solid var(--line); }
+.tt-hour { grid-column: 1; font-size: 12px; color: var(--muted); transform: translateY(-50%); align-self: start; }
+
+/* Overlapping sessions share the day column side by side: lane / lanes from build_timetable */
+.tt-block {
+  justify-self: start;
+  width: calc((100% - 6px) / var(--lanes, 1) - 2px);
+  margin: 2px 0 2px calc(3px + (100% - 6px) / var(--lanes, 1) * var(--lane, 0));
+  padding: 6px 8px; min-width: 0; overflow: hidden;
+  border-radius: var(--r-control); border-left: 3px solid currentColor;
+  font-size: 12px; line-height: 1.4; color: var(--c);
+  background: var(--c-soft);
+  z-index: 1;
+}
+.tt-block > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* full text in the title tooltip */
+.tt-block > div:not(.tt-code) { color: var(--ink); }
+.tt-block .tt-time { color: var(--muted); }
+.tt-code { font-weight: 600; }
+/* FR-08: a session in conflict is outlined in red and names the clashing course */
+.tt-conflict { outline: 2px solid var(--error); outline-offset: -2px; }
+.tt-block .tt-clash { color: var(--error); font-weight: 600; }
+
+/* One colour per course (build_timetable gives 0..5) */
+.tt-color-0 { --c: var(--success); --c-soft: var(--success-soft); }
+.tt-color-1 { --c: #0E9FB5;        --c-soft: #E1F6FA; }
+.tt-color-2 { --c: var(--warning); --c-soft: var(--warning-soft); }
+.tt-color-3 { --c: var(--blue);    --c-soft: var(--blue-soft); }
+.tt-color-4 { --c: #7B4FD6;        --c-soft: #F0EAFC; }
+.tt-color-5 { --c: #475569;        --c-soft: var(--neutral-soft); }
+
+.tt-footer { margin-bottom: var(--s5); }
+.tt-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s4); }
+.tt-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.tt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
 /* ----- Log in: split layout, no sidebar (01_Log_in) --------------------------- */
 .auth-split { display: grid; grid-template-columns: minmax(320px, 39%) 1fr; min-height: 100vh; }
 .auth-aside {

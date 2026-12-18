@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Weekly Timetable · {{ plan.term.name }}{% endblock %}
+{% block breadcrumb %}Workspace / My Plans / {{ plan.term.name }} / Weekly Timetable{% endblock %}
+{% block content %}
+{# TimetableView (Design v1.1): FR-08 the plan as a weekly grid, conflicts outlined in red #}
+{% set n_conflicts = timetable.conflicts | length %}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ plan.term.name }}</div>
+    <h1>Weekly Timetable</h1>
+    <p class="subtitle">Your {{ plan.term.name }} plan by day and time. It is the same every week.</p>
+  </div>
+  <div class="actions">
+    {% if not timetable.is_empty %}
+      {% if n_conflicts %}
+        <span class="badge badge-error">{{ n_conflicts }} conflict{{ '' if n_conflicts == 1 else 's' }}</span>
+      {% else %}
+        <span class="badge badge-success">No conflicts</span>
+      {% endif %}
+    {% endif %}
+    <a class="btn btn-secondary" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">Back to plan</a>
+  </div>
+</header>
+
+{% if timetable.is_empty %}
+  <div class="empty-state">Add courses to see your week</div>
+{% else %}
+  {% if n_conflicts %}
+    {# Named here too, because a narrow block on the grid can't always show its whole text. #}
+    <div class="flash flash-error" role="alert">
+      <p>These sessions overlap:</p>
+      <ul>
+        {% for c in timetable.conflicts %}
+          <li>{{ c.section_a.course.code }}-{{ c.section_a.section_code }} and
+              {{ c.section_b.course.code }}-{{ c.section_b.section_code }} on
+              {{ c.day }} {{ c.start.strftime('%H:%M') }}–{{ c.end.strftime('%H:%M') }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <section class="card tt-card">
+    {# One column for the hours + one per day; one grid row per 15 minutes (SLOT_MINUTES). #}
+    <div class="tt-grid" style="--tt-rows: {{ timetable.rows }}">
+      {% for day in timetable.days %}
+        <div class="tt-day-head" style="grid-column: {{ loop.index + 1 }}">{{ day }}</div>
+        <div class="tt-day-col{% if loop.last %} is-last{% endif %}" style="grid-column: {{ loop.index + 1 }}"></div>
+      {% endfor %}
+
+      {% for hour in timetable.hours %}
+        <div class="tt-hour" style="grid-row: {{ loop.index0 * 4 + 2 }}">{{ '%02d:00' % hour }}</div>
+      {% endfor %}
+
+      {% for day, blocks in timetable.days.items() %}
+        {% set column = loop.index + 1 %}
+        {% for block in blocks %}
+          <div class="tt-block tt-color-{{ block.color }}{% if block.in_conflict %} tt-conflict{% endif %}"
+               title="{{ block.label }} · {{ block.session.session_type }} · {{ block.session.time_range() }} · {{ block.session.room }}{% if block.in_conflict %} · Clashes with {{ block.clashes_with | join(', ') }}{% endif %}"
+               style="grid-column: {{ column }}; grid-row: {{ block.row_start + 1 }} / span {{ block.row_span }}; --lane: {{ block.lane }}; --lanes: {{ block.lanes }}">
+            <div class="tt-code">{{ block.label }}</div>
+            <div>{{ block.session.session_type }}</div>
+            <div class="tt-time">{{ block.session.time_range() }} · {{ block.session.room }}</div>
+            {% if block.in_conflict %}
+              <div class="tt-clash">Clashes with {{ block.clashes_with | join(', ') }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="row row-between tt-footer">
+    <ul class="tt-legend">
+      {% for code, color in timetable.courses %}
+        <li><span class="tt-dot tt-color-{{ color }}"></span>{{ code }}</li>
+      {% endfor %}
+    </ul>
+    <strong>{{ timetable.courses | length }} course{{ '' if timetable.courses | length == 1 else 's' }} · {{ total_credits }} credit hours</strong>
+  </div>
+{% endif %}
+{% endblock %}
