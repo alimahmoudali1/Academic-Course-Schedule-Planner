@@ -17,6 +17,8 @@ DEFAULT_ROUNDS = 12  # bcrypt cost factor; the testing config lowers it to 4
 class PasswordHasher:
     """Hashes and checks passwords with bcrypt."""
 
+    MAX_BYTES = 72  # bcrypt uses at most 72 bytes of the UTF-8 password; hash() refuses more
+
     def __init__(self, rounds=DEFAULT_ROUNDS):
         self.rounds = rounds
 
