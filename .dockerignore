@@ -1,0 +1,8 @@
+# Send only what the image needs to the Docker build (a whitelist):
+# secrets (.env), virtual environments, tests and docs never reach the image.
+*
+!requirements.txt
+!run.py
+!src
+**/__pycache__
+**/*.py[cod]
