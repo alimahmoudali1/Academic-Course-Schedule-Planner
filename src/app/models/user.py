@@ -5,9 +5,7 @@ the `role` column says which class a row is.
 """
 from datetime import datetime, timezone
 
-import bcrypt
-from flask import current_app, has_app_context
-
+from src.app.adapters.password_hasher import get_password_hasher
 from src.app.extensions import db
 
 STUDENT = "STUDENT"
@@ -36,18 +34,13 @@ class User(db.Model):
         return f"<{type(self).__name__} {self.email}>"
 
     # ----- Passwords (NFR-03: only bcrypt hashes are stored) ----------------
+    # Hashing goes through the PasswordHasher adapter (bonus 1D); User never calls bcrypt.
 
     def set_password(self, raw):
-        rounds = current_app.config.get("BCRYPT_ROUNDS", 12) if has_app_context() else 12
-        self.password_hash = bcrypt.hashpw(raw.encode("utf-8"), bcrypt.gensalt(rounds)).decode("utf-8")
+        self.password_hash = get_password_hasher().hash(raw)
 
     def check_password(self, raw):
-        if not raw or not self.password_hash:
-            return False
-        try:
-            return bcrypt.checkpw(raw.encode("utf-8"), self.password_hash.encode("utf-8"))
-        except ValueError:  # e.g. a password longer than bcrypt's 72-byte limit
-            return False
+        return get_password_hasher().verify(raw, self.password_hash)
 
     def is_admin(self):
         return self.role == ADMIN
