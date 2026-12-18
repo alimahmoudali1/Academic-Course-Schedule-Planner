@@ -3,8 +3,9 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
-from src.app.models import AcademicTerm, CompletedCourseRecord, Course, User, course_prerequisites
+from src.app.models import AcademicTerm, CompletedCourseRecord, Course, course_prerequisites
 from src.app.models.course import SAVE_FAILED
+from src.app.repositories import UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 FORMAT_ERROR = "must be 2 to 5 capital letters, a space and 3 digits"
@@ -111,7 +112,7 @@ def test_delete_blocked_by_sections_and_prerequisite_rules(app):
 
 def test_delete_blocked_by_completed_records(app):
     make()
-    student = User.find_by_email(STUDENT_EMAIL)
+    student = UserRepository.find_by_email(STUDENT_EMAIL)
     fall = AcademicTerm.query.filter_by(name="Fall 2026").one()
     assert CompletedCourseRecord.create(student.id, "TEST 101", fall.id, "A").ok
     result = Course.find_by_code("TEST 101").delete()

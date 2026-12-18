@@ -45,21 +45,6 @@ class User(db.Model):
     def is_admin(self):
         return self.role == ADMIN
 
-    # ----- Queries ----------------------------------------------------------
-
-    @classmethod
-    def find(cls, user_id):
-        """The user with this id, or None."""
-        return db.session.get(User, user_id)
-
-    @classmethod
-    def find_by_email(cls, email):
-        """The user with this email (case-insensitive), or None."""
-        email = (email or "").strip().lower()
-        if not email:
-            return None
-        return User.query.filter(db.func.lower(User.email) == email).first()
-
 
 class Student(User):
     __mapper_args__ = {"polymorphic_identity": STUDENT}

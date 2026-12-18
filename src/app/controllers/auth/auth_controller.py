@@ -16,7 +16,7 @@ from flask import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
-from src.app.models import User
+from src.app.repositories import UserRepository
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -33,7 +33,7 @@ def load_current_user():
     if user_id is None:
         return
     try:
-        g.user = User.find(user_id)
+        g.user = UserRepository.find(user_id)
     except SQLAlchemyError:
         db.session.rollback()
         current_app.logger.exception("Could not load the logged-in user")
@@ -104,7 +104,7 @@ def login():
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
         try:
-            user = User.find_by_email(email)
+            user = UserRepository.find_by_email(email)
         except SQLAlchemyError:
             db.session.rollback()
             current_app.logger.exception("Login query failed")

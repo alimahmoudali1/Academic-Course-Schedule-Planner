@@ -6,10 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
 from src.app.models import (
-    AcademicTerm, CompletedCourseRecord, Course, CourseSection, ScheduleSession, SemesterPlan, User,
+    AcademicTerm, CompletedCourseRecord, Course, CourseSection, ScheduleSession, SemesterPlan,
 )
 from src.app.models.semester_plan import READ_ONLY, SAVE_FAILED
-from src.app.repositories import RecordRepository
+from src.app.repositories import RecordRepository, UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 
@@ -46,7 +46,7 @@ def ctx(app):
     db.session.add(past)
     db.session.commit()
     return {
-        "student": User.find_by_email(STUDENT_EMAIL),
+        "student": UserRepository.find_by_email(STUDENT_EMAIL),
         "fall": AcademicTerm.query.filter_by(name="Fall 2026").one(),  # the active term
         "spring": AcademicTerm.query.filter_by(name="Spring 2027").one(),
         "past": past,

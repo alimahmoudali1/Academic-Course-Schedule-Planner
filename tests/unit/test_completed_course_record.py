@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
-from src.app.models import AcademicTerm, Course, Student, User
+from src.app.models import AcademicTerm, Course, Student
 from src.app.models.completed_course_record import (
     SAVE_FAILED,
     CompletedCourseRecord,
@@ -14,6 +14,7 @@ from src.app.models.completed_course_record import (
 from src.app.models.prerequisite_checker import PrerequisiteChecker
 from src.app.models.results import MISSING, SATISFIED, UNDETERMINED
 from src.app.repositories import GradeRepository, RecordRepository
+from src.app.repositories import UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 Record = CompletedCourseRecord
@@ -30,7 +31,7 @@ def ctx(app):
                           end_date=today + timedelta(days=400))
     db.session.add_all([past, future])
     db.session.commit()
-    student = User.find_by_email(STUDENT_EMAIL)
+    student = UserRepository.find_by_email(STUDENT_EMAIL)
     return {"student": student, "past": past, "future": future}
 
 

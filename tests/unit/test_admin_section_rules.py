@@ -5,8 +5,9 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.extensions import db
-from src.app.models import AcademicTerm, Course, CourseSection, ScheduleSession, User
+from src.app.models import AcademicTerm, Course, CourseSection, ScheduleSession
 from src.app.models.course_section import SAVE_FAILED
+from src.app.repositories import UserRepository
 from tests.conftest import STUDENT_EMAIL
 
 CAPACITY_ERROR = "Capacity must be a whole number of 0 or more."
@@ -130,7 +131,7 @@ def test_delete_unused_section_removes_its_sessions(ctx):
 def test_delete_section_in_use_rejected(ctx):
     """T13: a section that is in any student plan can't be deleted (needs the planner)."""
     planner = pytest.importorskip("src.app.models.semester_plan")
-    student = User.find_by_email(STUDENT_EMAIL)
+    student = UserRepository.find_by_email(STUDENT_EMAIL)
     _, plan = planner.SemesterPlan.create(student.id, ctx["fall"].id)
     section = seeded("ENGL 156", "01")
     assert plan.add_section(section, records=[]).ok
