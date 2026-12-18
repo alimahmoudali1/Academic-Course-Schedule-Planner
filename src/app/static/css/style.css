@@ -160,6 +160,7 @@ ul { margin: 0 0 var(--s3); padding-left: 20px; }
   background: var(--bg); font: inherit; color: var(--ink);
 }
 .topbar-user { font-weight: 600; white-space: nowrap; }
+.topbar-link { font-size: 13px; white-space: nowrap; }  /* FR-21 Change password */
 .topbar form { margin: 0; }
 
 /* Term label: a pill, not a dropdown */
