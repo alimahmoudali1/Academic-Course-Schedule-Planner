@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Something went wrong{% endblock %}
+{% block breadcrumb %}{{ "Admin" if g.user and g.user.is_admin() else "Workspace" }}{% endblock %}
 {% block content %}
-<div class="empty">
+<div class="card error-page">
+  <div class="error-code is-error">500</div>
   <h1>Something went wrong</h1>
-  <p>An unexpected error occurred. Please try again.</p>
-  <a class="btn" href="{{ url_for('main.index') }}">Go home</a>
+  <p class="muted">An unexpected error occurred. Please try again.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Go home</a>
 </div>
 {% endblock %}

@@ -1,57 +1,65 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}{{ course.code }}{% endblock %}
+{% block breadcrumb %}Workspace / Course Catalog / {{ course.code }}{% endblock %}
 {% block content %}
 {% set can_plan = has_endpoint('plans.add_from_catalog') and g.user and not g.user.is_admin() %}
-<p><a href="{{ url_for('catalog.list_courses') }}">&larr; Back to catalog</a></p>
-
-<h1><span class="code">{{ course.code }}</span> · {{ course.title }}</h1>
-<p class="muted">{{ course.department }} · {{ course.credits }} credit hours</p>
+<a class="back-link" href="{{ url_for('catalog.list_courses') }}">{{ icon("arrow-left", "inline-icon") }} Back to catalog</a>
 
 <section class="card">
-  <h2>Description</h2>
-  <p>{{ course.description or "No description available." }}</p>
+  <h1><span class="code">{{ course.code }}</span> · {{ course.title }}</h1>
+  <p class="subtitle">{{ course.department }} · {{ course.credits }} credit hours</p>
 </section>
 
-<section class="card">
-  <h2>Prerequisites</h2>
-  {% if course.prerequisites %}
-    <ul class="chips">
-      {% for pre in course.prerequisites | sort(attribute='code') %}
-        <li><a href="{{ url_for('catalog.view_course', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>None required.</p>
-  {% endif %}
-</section>
+<div class="grid grid-detail">
+  <section class="card">
+    <h2>Description</h2>
+    <p class="muted">{{ course.description or "No description available." }}</p>
+  </section>
+
+  <section class="card">
+    <h2>Prerequisites</h2>
+    {% if course.prerequisites %}
+      <ul class="chips">
+        {% for pre in course.prerequisites | sort(attribute='code') %}
+          <li><a href="{{ url_for('catalog.view_course', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p><span class="badge badge-neutral">None required.</span></p>
+    {% endif %}
+  </section>
+</div>
 
 <section class="card">
   <h2>Sections{% if term %} · {{ term.name }}{% endif %}</h2>
   {% if sections %}
-    <table class="table">
-      <thead>
-        <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th>{% if can_plan %}<th></th>{% endif %}</tr>
-      </thead>
-      <tbody>
-        {% for section in sections | sort(attribute='section_code') %}
-          <tr>
-            <td>{{ section.section_code }}</td>
-            <td>{{ section.instructor }}</td>
-            <td>{{ section.capacity }}</td>
-            <td>
-              {% for s in section.ordered_sessions %}
-                <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
-              {% else %}
-                <span class="muted">Schedule not available</span>
-              {% endfor %}
-            </td>
-            {% if can_plan %}<td>{% include "plans/_add_to_plan_form.html" %}</td>{% endif %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Section</th><th>Instructor</th><th>Capacity</th><th>Schedule</th>{% if can_plan %}<th></th>{% endif %}</tr>
+        </thead>
+        <tbody>
+          {% for section in sections | sort(attribute='section_code') %}
+            <tr>
+              <td class="code">{{ section.section_code }}</td>
+              <td>{{ section.instructor }}</td>
+              <td>{{ section.capacity }}</td>
+              <td><div class="sessions">
+                {% for s in section.ordered_sessions %}
+                  <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }} · {{ s.room }}</div>
+                {% else %}
+                  <span class="muted">Schedule not available</span>
+                {% endfor %}
+              </div></td>
+              {% if can_plan %}<td>{% include "plans/_add_to_plan_form.html" %}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <p>Not offered this term.</p>
+    <p class="muted">Not offered this term.</p>
   {% endif %}
 </section>
 {% endblock %}

@@ -7,9 +7,8 @@ The project follows the Model-View-Controller (MVC) pattern:
 """
 import os
 
-from flask import Flask, render_template, url_for
+from flask import Flask, render_template
 from sqlalchemy.exc import SQLAlchemyError
-from werkzeug.routing import BuildError
 
 from src.app.config import CONFIGS
 from src.app.extensions import csrf, db
@@ -97,16 +96,6 @@ def _register_template_helpers(app):
         def has_endpoint(name):
             return name in app.view_functions
 
-        # Sidebar links: the URL of an endpoint, or None when it is not merged yet
-        # or needs arguments this page does not have (the link is then shown disabled).
-        def nav_url(name, **values):
-            if not has_endpoint(name):
-                return None
-            try:
-                return url_for(name, **values)
-            except BuildError:
-                return None
-
         # Term label in the top bar. Called only by base.html, so pages that do not
         # show it never query the term; a database error just hides the label.
         def active_term():
@@ -116,7 +105,7 @@ def _register_template_helpers(app):
                 db.session.rollback()
                 return None
 
-        return {"has_endpoint": has_endpoint, "nav_url": nav_url, "active_term": active_term}
+        return {"has_endpoint": has_endpoint, "active_term": active_term}
 
 
 def _register_cli(app):

@@ -2,40 +2,49 @@
 {% block title %}Manage Courses{% endblock %}
 {% block content %}
 {# AdminCourseView (Design v1.1): FR-16 course table with add, edit and delete #}
-<h1>Manage Courses</h1>
-<p class="muted">
-  <a class="btn" href="{{ url_for('admin_courses.create_course') }}">Add a course</a>
-  <a class="btn btn-light" href="{{ url_for('admin_sections.list_sections') }}">Manage sections</a>
-</p>
+<header class="page-header">
+  <div>
+    <div class="eyebrow">Admin</div>
+    <h1>Manage Courses</h1>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('admin_sections.list_sections') }}">Manage sections</a>
+    <a class="btn btn-primary" href="{{ url_for('admin_courses.create_course') }}">Add a course</a>
+  </div>
+</header>
 
 {% if courses %}
-  <p class="muted">{{ courses | length }} course{{ '' if courses | length == 1 else 's' }}</p>
-  <table class="table">
-    <thead>
-      <tr><th>Code</th><th>Title</th><th>Dept.</th><th>Credits</th><th>Prerequisites</th><th>Sections</th><th></th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for course in courses %}
-        <tr>
-          <td class="code">{{ course.code }}</td>
-          <td>{{ course.title }}</td>
-          <td>{{ course.department }}</td>
-          <td>{{ course.credits }}</td>
-          <td>{% for pre in course.prerequisites | sort(attribute='code') %}{{ pre.code }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">None</span>{% endfor %}</td>
-          <td><a href="{{ url_for('admin_sections.list_sections', course_id=course.id, term_id='') }}">{{ course.sections | length }}</a></td>
-          <td><a href="{{ url_for('admin_courses.update_course', course_id=course.id) }}">Edit</a></td>
-          <td>
-            <form method="post" action="{{ url_for('admin_courses.delete_course', course_id=course.id) }}"
-                  onsubmit="return confirm('Delete {{ course.code }}?');">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-small btn-light" type="submit">Delete</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <section class="card">
+    <p class="muted">{{ courses | length }} course{{ '' if courses | length == 1 else 's' }}</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Dept.</th><th>Credits</th><th>Prerequisites</th><th>Sections</th><th></th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for course in courses %}
+            <tr>
+              <td class="code">{{ course.code }}</td>
+              <td>{{ course.title }}</td>
+              <td>{{ course.department }}</td>
+              <td>{{ course.credits }}</td>
+              <td>{% for pre in course.prerequisites | sort(attribute='code') %}{{ pre.code }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">None</span>{% endfor %}</td>
+              <td><a href="{{ url_for('admin_sections.list_sections', course_id=course.id, term_id='') }}">{{ course.sections | length }}</a></td>
+              <td><a class="btn btn-secondary btn-sm" href="{{ url_for('admin_courses.update_course', course_id=course.id) }}">Edit</a></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_courses.delete_course', course_id=course.id) }}"
+                      onsubmit="return confirm('Delete {{ course.code }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 {% else %}
-  <div class="empty">No courses yet. Add the first one.</div>
+  <div class="empty-state">No courses yet. Add the first one.</div>
 {% endif %}
 {% endblock %}

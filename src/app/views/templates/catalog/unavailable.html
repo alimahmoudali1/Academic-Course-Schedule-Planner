@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Catalog unavailable{% endblock %}
+{% block breadcrumb %}Workspace / Course Catalog{% endblock %}
 {% block content %}
-<div class="empty">
+<div class="card error-page">
   <h1>The catalog is not available right now</h1>
-  <p>We could not reach the database. Please try again in a moment.</p>
-  <a class="btn" href="{{ request.url }}">Retry</a>
+  <p class="muted">We could not reach the database. Please try again in a moment.</p>
+  <a class="btn btn-primary" href="{{ request.url }}">Retry</a>
 </div>
 {% endblock %}

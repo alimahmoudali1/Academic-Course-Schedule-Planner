@@ -20,17 +20,11 @@
 <body>
 {% from "_icons.html" import icon %}
 
-{# One sidebar link (DS3). url is None when the page is not merged yet: the link is shown disabled. #}
+{# One sidebar link (DS3). Callers check has_endpoint() first, so pages not merged yet stay hidden. #}
 {% macro nav_item(url, label, icon_name, active=false) -%}
-  {% if url %}
-    <a class="nav-link{% if active %} is-active{% endif %}" href="{{ url }}"{% if active %} aria-current="page"{% endif %}>
-      {{ icon(icon_name) }}<span>{{ label }}</span>
-    </a>
-  {% else %}
-    <span class="nav-link is-disabled" aria-disabled="true" title="Coming soon">
-      {{ icon(icon_name) }}<span>{{ label }}</span>
-    </span>
-  {% endif %}
+  <a class="nav-link{% if active %} is-active{% endif %}" href="{{ url }}"{% if active %} aria-current="page"{% endif %}>
+    {{ icon(icon_name) }}<span>{{ label }}</span>
+  </a>
 {%- endmacro %}
 
 {% set ep = request.endpoint or "" %}
@@ -51,23 +45,33 @@
       <nav class="nav" aria-label="Workspace">
         {{ nav_item(url_for('catalog.list_courses'), "Course Catalog", "book",
                     request.blueprint == "catalog") }}
-        {{ nav_item(nav_url('plans.new_plan'), "My Plans", "calendar",
-                    request.blueprint == "plans" and ep not in ("plans.view_timetable", "plans.view_history")) }}
-        {# The timetable belongs to one plan: link it from a plan page, otherwise disabled. #}
-        {% set timetable_url = nav_url('plans.view_timetable', plan_id=plan.id) if plan is defined and plan else nav_url('plans.view_timetable') %}
-        {{ nav_item(timetable_url, "Weekly Timetable", "grid", ep == "plans.view_timetable") }}
-        {{ nav_item(nav_url('plans.view_history'), "Planning History", "clock", ep == "plans.view_history") }}
-        {{ nav_item(nav_url('records.list_records'), "Completed Courses", "check",
-                    request.blueprint == "records" and ep != "records.calculate_gpa") }}
-        {{ nav_item(nav_url('records.calculate_gpa'), "GPA Calculator", "calculator", ep == "records.calculate_gpa") }}
+        {% if has_endpoint('plans.new_plan') %}
+          {{ nav_item(url_for('plans.new_plan'), "My Plans", "calendar",
+                      request.blueprint == "plans" and ep not in ("plans.view_timetable", "plans.view_history")) }}
+        {% endif %}
+        {# The timetable belongs to one plan: shown only on pages that have a plan (final behaviour: Branch 2). #}
+        {% if has_endpoint('plans.view_timetable') and plan is defined and plan %}
+          {{ nav_item(url_for('plans.view_timetable', plan_id=plan.id), "Weekly Timetable", "grid",
+                      ep == "plans.view_timetable") }}
+        {% endif %}
+        {% if has_endpoint('plans.view_history') %}
+          {{ nav_item(url_for('plans.view_history'), "Planning History", "clock", ep == "plans.view_history") }}
+        {% endif %}
+        {% if has_endpoint('records.list_records') %}
+          {{ nav_item(url_for('records.list_records'), "Completed Courses", "check",
+                      request.blueprint == "records" and ep != "records.calculate_gpa") }}
+        {% endif %}
+        {% if has_endpoint('records.calculate_gpa') %}
+          {{ nav_item(url_for('records.calculate_gpa'), "GPA Calculator", "calculator", ep == "records.calculate_gpa") }}
+        {% endif %}
       </nav>
     {% elif is_admin %}
       <div class="nav-label">Admin</div>
       <nav class="nav" aria-label="Admin">
-        {# /admin (admin.dashboard) opens Manage Courses; existing tests expect this link. #}
-        {{ nav_item(nav_url('admin.dashboard') or nav_url('admin_courses.list_courses_admin'), "Manage Courses", "layers",
+        {# /admin (admin.dashboard) opens Manage Courses; test_navbar_shows_admin_link expects this link. #}
+        {{ nav_item(url_for('admin.dashboard'), "Manage Courses", "layers",
                     request.blueprint in ("admin", "admin_courses")) }}
-        {{ nav_item(nav_url('admin_sections.list_sections'), "Manage Sections", "list",
+        {{ nav_item(url_for('admin_sections.list_sections'), "Manage Sections", "list",
                     request.blueprint == "admin_sections") }}
       </nav>
     {% endif %}
