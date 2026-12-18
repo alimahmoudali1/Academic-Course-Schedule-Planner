@@ -50,3 +50,24 @@ jobs:
         run: >
           docker run --rm academic-course-planner:ci
           python -c "from src.app import create_app; create_app('testing')"
+
+      # Runs the real CMD (gunicorn) and waits for GET /health to answer 200.
+      # SQLite in /tmp (writable by the non-root user) stands in for PostgreSQL here.
+      - name: Check /health answers 200 inside the container
+        run: |
+          docker run -d --name planner-ci -p 8000:8000 \
+            -e APP_ENV=production -e SECRET_KEY=ci-only \
+            -e DATABASE_URL=sqlite:////tmp/ci.db \
+            academic-course-planner:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo; echo "/health answered 200 after ${i}s"
+              docker rm -f planner-ci > /dev/null
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "/health did not answer 200 within 30 s"
+          docker logs planner-ci
+          docker rm -f planner-ci > /dev/null
+          exit 1
