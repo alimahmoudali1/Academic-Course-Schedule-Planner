@@ -9,10 +9,9 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.app.controllers.auth.auth_controller import current_user, login_required
-from src.app.extensions import db
 from src.app.models import AcademicTerm, Course
 from src.app.models.prerequisite_checker import PrerequisiteChecker
-from src.app.repositories import RecordRepository
+from src.app.repositories import BaseRepository, RecordRepository
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/courses")
 
@@ -55,7 +54,7 @@ def list_courses():
         )
     except SQLAlchemyError:
         # FR-01 alternative flow: database unavailable -> error message + retry.
-        db.session.rollback()
+        BaseRepository.rollback()
         current_app.logger.exception("Catalog query failed")
         return render_template("catalog/unavailable.html"), 503
 
@@ -87,7 +86,7 @@ def view_course(course_id):
             records = RecordRepository.list_for_student(user.id)
             progress = PrerequisiteChecker.progress(course, records)
     except SQLAlchemyError:
-        db.session.rollback()
+        BaseRepository.rollback()
         current_app.logger.exception("Course details query failed")
         return render_template("catalog/unavailable.html"), 503
 

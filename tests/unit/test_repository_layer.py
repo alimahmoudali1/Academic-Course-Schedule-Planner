@@ -14,9 +14,7 @@ from tests.conftest import STUDENT_EMAIL
 
 APP = Path(__file__).resolve().parents[2] / "src" / "app"
 STORAGE = re.compile(r"\bdb\.session\b|\b[A-Z]\w*\.query\b|\bcls\.query\b")
-# catalog_controller.py still calls db.session.rollback() in its two error handlers; it moves to
-# BaseRepository.rollback() once FR-14 (which edits the same function) is merged.
-NOT_YET = {"controllers/student/catalog_controller.py"}
+NOT_YET = set()
 
 
 def test_models_and_controllers_never_touch_the_database_directly():
