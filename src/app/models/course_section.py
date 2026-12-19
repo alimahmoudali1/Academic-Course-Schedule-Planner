@@ -3,8 +3,6 @@
 The admin rules for FR-17 (sections and sessions) and FR-18 (capacity) are at
 the end of the class.
 """
-from sqlalchemy.exc import SQLAlchemyError
-
 from src.app.extensions import db
 from src.app.models.academic_term import AcademicTerm
 from src.app.models.course import Course
@@ -56,27 +54,17 @@ class CourseSection(db.Model):
     @classmethod
     def find(cls, section_id):
         """The section with this id, or None."""
-        if section_id is None:
-            return None
-        return db.session.get(cls, section_id)
+        return _sections().find(section_id)
 
     @classmethod
     def list_for(cls, term_id=None, course_id=None):
         """Sections, optionally of one term and/or one course, sorted by course code."""
-        query = cls.query.join(cls.course)
-        if term_id is not None:
-            query = query.filter(cls.term_id == term_id)
-        if course_id is not None:
-            query = query.filter(cls.course_id == course_id)
-        return query.order_by(Course.code, cls.section_code).all()
+        return _sections().list_for(term_id=term_id, course_id=course_id)
 
     @classmethod
     def exists_duplicate(cls, course_id, term_id, section_code, excluding_id=None):
         """True if the course already has this section code in this term (FR-17)."""
-        query = cls.query.filter_by(course_id=course_id, term_id=term_id, section_code=section_code)
-        if excluding_id is not None:
-            query = query.filter(cls.id != excluding_id)
-        return db.session.query(query.exists()).scalar()
+        return _sections().code_taken(course_id, term_id, section_code, excluding_id)
 
     @staticmethod
     def parse_capacity(value, errors):
@@ -108,12 +96,7 @@ class CourseSection(db.Model):
         Reads the planned_sections table from the planner (FR-04/FR-05). Until the
         planner is installed there is no such table, so no plan can use a section.
         """
-        table = db.metadata.tables.get("planned_sections")
-        if table is None or self.id is None:
-            return 0
-        return db.session.query(db.func.count()).select_from(table).filter(
-            table.c.section_id == self.id
-        ).scalar()
+        return _sections().plans_using(self.id)
 
     @classmethod
     def _read_fields(cls, section_code, instructor, capacity, session_rows, errors):
@@ -144,10 +127,13 @@ class CourseSection(db.Model):
     def create(cls, course_id, term_id, section_code, instructor, capacity, session_rows):
         """FR-17 / SD-6: check everything, then save the section and all its sessions together."""
         errors = []
-        course = db.session.get(Course, course_id) if course_id else None
+        from src.app.repositories.course_repository import CourseRepository
+        from src.app.repositories.term_repository import TermRepository
+
+        course = CourseRepository.find(course_id) if course_id else None
         if course is None:
             errors.append("Please choose an existing course.")
-        term = db.session.get(AcademicTerm, term_id) if term_id else None
+        term = TermRepository.find(term_id) if term_id else None
         if term is None:
             errors.append("Please choose an existing term.")
 
@@ -163,7 +149,7 @@ class CourseSection(db.Model):
         section = cls(course=course, term=term, section_code=section_code,
                       instructor=instructor, capacity=capacity)
         section.sessions = sessions
-        return _save(lambda: db.session.add(section))
+        return _sections().add(section, SAVE_FAILED)
 
     def update(self, section_code, instructor, capacity, session_rows):
         """FR-17 edit: section, capacity and sessions change together, or nothing changes.
@@ -199,15 +185,16 @@ class CourseSection(db.Model):
                 f"{self.label} can't be deleted: it is in {plans} student "
                 f"plan{'' if plans == 1 else 's'}."
             ])
-        return _save(lambda: db.session.delete(self))
+        return _sections().delete(self, SAVE_FAILED)
+
+
+def _sections():
+    """SectionRepository, imported when first needed (it imports this module)."""
+    from src.app.repositories.section_repository import SectionRepository
+
+    return SectionRepository
 
 
 def _save(change):
-    """Apply a change and commit; on a database error roll back so nothing changes."""
-    try:
-        change()
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        return ValidationResult(False, [SAVE_FAILED])
-    return ValidationResult(True)
+    """Apply a change and commit through the repository layer; on failure nothing changes."""
+    return _sections().save(SAVE_FAILED, change)

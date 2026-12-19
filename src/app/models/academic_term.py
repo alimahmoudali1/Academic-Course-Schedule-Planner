@@ -29,12 +29,13 @@ class AcademicTerm(db.Model):
     @classmethod
     def get_active(cls):
         """The term marked as active, or the latest one if none is marked."""
-        return (
-            cls.query.filter_by(is_active=True).first()
-            or cls.query.order_by(cls.start_date.desc()).first()
-        )
+        from src.app.repositories.term_repository import TermRepository  # bonus 1C; no circular import
+
+        return TermRepository.get_active()
 
     @classmethod
     def list_all(cls):
         """Every term, newest first (term pickers on the admin pages, FR-17)."""
-        return cls.query.order_by(cls.start_date.desc()).all()
+        from src.app.repositories.term_repository import TermRepository
+
+        return TermRepository.list_all()

@@ -72,8 +72,9 @@ class CompletedCourseRecord(db.Model):
         if term_id in (None, ""):
             errors.append("Please choose a term.")
             return None
-        # Repository migration per owner: AcademicTerm's owner moves this lookup.
-        term = db.session.get(AcademicTerm, term_id)
+        from src.app.repositories.term_repository import TermRepository  # no circular import
+
+        term = TermRepository.find(term_id)
         if term is None:
             errors.append("The selected term does not exist.")
             return None
