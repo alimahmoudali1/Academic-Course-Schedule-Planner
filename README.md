@@ -130,10 +130,9 @@ On Windows, if `flask` or `pip` is blocked, run them through Python: `python -m 
   `BaseRepository.add` / `save` / `delete`, which commit, or roll back and return
   `ValidationResult(False, [message])`. Each model passes its own failure message, so the text
   the user sees does not change.
-- **Repository migration per owner.** Each member moves the queries of the models they own into a
-  repository in their own pull request (`RecordRepository` and `GradeRepository` are the
-  example). Until then, a query left in a model is marked with a
-  `Repository migration per owner` comment.
+- **Every query is in a repository.** Course, Term, Section, Plan, Record, Grade, User and Health
+  repositories; models call them and `tests/unit/test_repository_layer.py` fails if a model or
+  controller uses `db.session` or `.query` directly.
 - **Blueprints by domain.** New controllers go in `controllers/auth/`, `controllers/student/` or
   `controllers/admin/`. Blueprint names and URLs never change, so `url_for` keeps working.
   Protect routes with `login_required` / `require_role` from `src.app.controllers.auth.auth_controller`.

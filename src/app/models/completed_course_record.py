@@ -110,7 +110,6 @@ class CompletedCourseRecord(db.Model):
         if not code:
             errors.append("Please enter a course code.")
         else:
-            # Repository migration per owner: Course's owner moves this lookup.
             course = Course.find_by_code(code)
             if course is None:
                 errors.append(f"Course {code} was not found in the catalog.")
