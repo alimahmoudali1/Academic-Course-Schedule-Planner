@@ -43,6 +43,9 @@
     {% if is_student %}
       <div class="nav-label">Workspace</div>
       <nav class="nav" aria-label="Workspace">
+        {% if has_endpoint('main.dashboard') %}
+          {{ nav_item(url_for('main.dashboard'), "Dashboard", "grid", ep == "main.dashboard") }}
+        {% endif %}
         {{ nav_item(url_for('catalog.list_courses'), "Course Catalog", "book",
                     request.blueprint == "catalog") }}
         {% if has_endpoint('plans.new_plan') %}

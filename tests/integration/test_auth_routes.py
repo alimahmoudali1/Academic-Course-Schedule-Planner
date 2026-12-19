@@ -30,11 +30,11 @@ def test_wrong_password_and_unknown_email_get_the_same_error(client):
     assert client.get("/courses/").status_code == 302  # still not logged in
 
 
-def test_student_login_opens_courses(client):
+def test_student_login_opens_the_dashboard(client):
     with client:
         response = log_in(client, STUDENT_EMAIL, STUDENT_PASSWORD)
         assert response.status_code == 302
-        assert response.headers["Location"].endswith("/courses/")
+        assert response.headers["Location"].endswith("/dashboard")  # FR-24
         assert session["role"] == "STUDENT"
     assert client.get("/courses/").status_code == 200
 
@@ -46,7 +46,7 @@ def test_login_returns_to_the_requested_page(client):
 
 def test_login_ignores_external_next(client):
     response = log_in(client, STUDENT_EMAIL, STUDENT_PASSWORD, next="https://evil.example/")
-    assert response.headers["Location"].endswith("/courses/")
+    assert response.headers["Location"].endswith("/dashboard")
 
 
 def test_logout_ends_the_session(student_client):
