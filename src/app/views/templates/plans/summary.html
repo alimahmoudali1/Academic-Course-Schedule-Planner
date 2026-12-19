@@ -12,6 +12,11 @@
     <p class="subtitle">A read-only view of your plan, ready to take to registration.</p>
   </div>
   <div class="actions">
+    {# FR-22 (bonus): download the plan as CSV or as a calendar file #}
+    {% if not summary.is_empty() %}
+      <a class="btn btn-ghost" href="{{ url_for('plans.export_csv', plan_id=plan.id) }}">Export CSV</a>
+      <a class="btn btn-ghost" href="{{ url_for('plans.export_ics', plan_id=plan.id) }}">Export calendar</a>
+    {% endif %}
     <a class="btn btn-secondary" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">Back to plan</a>
   </div>
 </header>

@@ -1,5 +1,5 @@
 """Plan controller (FR-04 Create a semester plan, FR-05 Add a section, FR-08 Weekly timetable,
-FR-11 Remove a section, FR-12 Change a section, FR-20 Plan summary).
+FR-11 Remove a section, FR-12 Change a section, FR-20 Plan summary; bonus FR-22 Export, FR-25 Copy).
 
 GET  /plans/new                                   -> new_plan()          my plans + create form
 POST /plans                                       -> create_plan()       FR-04
@@ -8,6 +8,8 @@ POST /plans/<plan_id>/sections                    -> add_section()       FR-05 (
 POST /plans/<plan_id>/sections/<section_id>/delete-> remove_section()    FR-11
 GET  /plans/<plan_id>/courses/<course_id>/alternatives -> list_alternatives()  FR-12 (SD-3)
 POST /plans/<plan_id>/sections/<section_id>/replace    -> change_section()     FR-12 (SD-3)
+GET  /plans/<plan_id>/export.csv, /export.ics           -> export_csv(), export_ics()  FR-22
+GET, POST /plans/<plan_id>/copy                          -> copy_plan()          FR-25
 POST /plans/add                                   -> add_from_catalog()  "Add to plan" on a course page
 GET  /plans/<plan_id>/timetable                   -> view_timetable()    FR-08 weekly grid
 GET  /plans/<plan_id>/summary                     -> view_summary()      FR-20 read-only summary
@@ -18,10 +20,11 @@ also requires login. A student can only open their own plans: any other plan
 id gets 403. Every rule is in SemesterPlan; this controller reads the form,
 calls the model and shows the result.
 """
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 
 from src.app.controllers.auth.auth_controller import current_user, require_role
 from src.app.models import STUDENT, SemesterPlan
+from src.app.models.plan_export import NOTHING_TO_EXPORT, PlanExporter
 from src.app.models.plan_summary import build_summary
 from src.app.models.timetable import build_timetable
 from src.app.repositories import RecordRepository
@@ -161,6 +164,54 @@ def change_section(plan_id, section_id):
     if old is None:
         return redirect(url_for("plans.view_plan", plan_id=plan.id))
     return redirect(url_for("plans.list_alternatives", plan_id=plan.id, course_id=old.course_id))
+
+
+def _download(plan, text, extension, mimetype):
+    """FR-22: send the exported text as a file; an empty plan gives no file."""
+    if plan.is_empty():
+        flash(NOTHING_TO_EXPORT, "error")
+        return redirect(url_for("plans.view_summary", plan_id=plan.id))
+    name = PlanExporter.file_name(plan, extension)
+    return Response(text, mimetype=mimetype, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@plans_bp.route("/<int:plan_id>/export.csv", methods=["GET"])
+@require_role(STUDENT)
+def export_csv(plan_id):
+    """FR-22: one CSV row per planned session. Exporting never changes data."""
+    plan = _own_plan_or_403(plan_id)
+    return _download(plan, PlanExporter.to_csv(plan), "csv", "text/csv")
+
+
+@plans_bp.route("/<int:plan_id>/export.ics", methods=["GET"])
+@require_role(STUDENT)
+def export_ics(plan_id):
+    """FR-22: one weekly calendar event per session, between the term's dates."""
+    plan = _own_plan_or_403(plan_id)
+    return _download(plan, PlanExporter.to_ics(plan), "ics", "text/calendar")
+
+
+@plans_bp.route("/<int:plan_id>/copy", methods=["GET", "POST"])
+@require_role(STUDENT)
+def copy_plan(plan_id):
+    """FR-25: copy a plan into a new plan for another term; the rules are in SemesterPlan.copy_to."""
+    plan = _own_plan_or_403(plan_id)
+    terms = [t for t in SemesterPlan.terms_for_form() if t.id != plan.term_id]
+    if request.method == "GET":
+        return render_template("plans/copy.html", plan=plan, terms=terms, result=None)
+
+    term_id = request.form.get("term_id", type=int)
+    existing = SemesterPlan.find_for(plan.student_id, term_id) if term_id else None
+    result = plan.copy_to(term_id)
+    if not result.ok:
+        return render_template("plans/copy.html", plan=plan, terms=terms, result=result,
+                               existing=existing, selected_term_id=term_id), 400
+
+    copied = len(result.copied)
+    flash(f"Copied {copied} section{'' if copied == 1 else 's'} to {result.plan.term.name}.", "success")
+    for label, reason in result.skipped:
+        flash(f"Not copied: {label}. {reason}", "warning")
+    return redirect(url_for("plans.view_plan", plan_id=result.plan.id))
 
 
 @plans_bp.route("/add", methods=["POST"])
