@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Grading Scale{% endblock %}
+{% block breadcrumb %}Admin / Grading Scale{% endblock %}
+{% block content %}
+{# AdminGradeView (Design v2.0): bonus FR-23 manage the grading scale #}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">Admin</div>
+    <h1>Grading Scale</h1>
+    <p class="subtitle">GPA and prerequisite checks read this table, so a change applies to the next calculation.
+      Pass/fail grades are not counted in the GPA.</p>
+  </div>
+</header>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <p>The grade was not added:</p>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Label</th><th>Points</th><th>Pass/fail</th><th></th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for grade in grades %}
+          <tr>
+            <td><input form="edit-{{ grade.id }}" name="grade_label" value="{{ grade.grade_label }}" maxlength="5" size="5" aria-label="Label of {{ grade.grade_label }}"></td>
+            <td><input form="edit-{{ grade.id }}" name="grade_points" value="{{ '%.2f' | format(grade.grade_points) }}" size="5" inputmode="decimal" aria-label="Points of {{ grade.grade_label }}"></td>
+            <td><input form="edit-{{ grade.id }}" type="checkbox" name="is_pass_fail" {% if grade.is_pass_fail %}checked{% endif %} aria-label="{{ grade.grade_label }} is pass/fail"></td>
+            <td>
+              <form id="edit-{{ grade.id }}" method="post" action="{{ url_for('admin_grades.update_grade', grade_id=grade.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin_grades.delete_grade', grade_id=grade.id) }}"
+                    onsubmit="return confirm('Remove grade {{ grade.grade_label }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Add a grade</h2>
+  <form class="form-row" method="post" action="{{ url_for('admin_grades.add_grade') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field field-short">
+      <label for="grade_label">Label</label>
+      <input id="grade_label" name="grade_label" maxlength="5" value="{{ form.grade_label or '' }}" placeholder="e.g. A+" required>
+    </div>
+    <div class="field field-short">
+      <label for="grade_points">Points (0.00 to 4.00)</label>
+      <input id="grade_points" name="grade_points" value="{{ form.grade_points or '' }}" inputmode="decimal" placeholder="e.g. 4.00" required>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="is_pass_fail" {% if form.is_pass_fail %}checked{% endif %}> Pass/fail (not counted in GPA)</label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Add grade</button>
+    </div>
+  </form>
+  <p class="field-hint form-note">F and grades used by completed records can't be removed or renamed; their points can change.</p>
+</section>
+{% endblock %}
