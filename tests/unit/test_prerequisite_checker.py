@@ -82,3 +82,31 @@ def test_allows_add_only_when_none_required_or_satisfied():
     assert PrereqResult(SATISFIED).allows_add
     assert not PrereqResult(MISSING, [MATH]).allows_add
     assert not PrereqResult(UNDETERMINED).allows_add
+
+
+# ----- FR-14: PrerequisiteChecker.progress ----------------------------------------
+
+def test_progress_marks_each_prerequisite_met_or_missing():
+    b, a = make_course("CSAI 201"), make_course("CSAI 103")
+    course = make_course("CSAI 204", [b, a])
+    progress = PrerequisiteChecker.progress(course, [make_record(a, "A"), make_record(b, "F")])
+
+    assert progress.status == MISSING
+    assert progress.items == [(a, True), (b, False)]  # sorted by code; F does not meet it
+
+
+def test_progress_all_met_is_satisfied():
+    a = make_course("CSAI 103")
+    progress = PrerequisiteChecker.progress(make_course("CSAI 201", [a]), [make_record(a, "P")])
+    assert (progress.status, progress.items) == (SATISFIED, [(a, True)])
+
+
+def test_progress_without_records_cannot_be_checked():
+    a = make_course("CSAI 103")
+    progress = PrerequisiteChecker.progress(make_course("CSAI 201", [a]), [])
+    assert (progress.status, progress.items) == (UNDETERMINED, [(a, None)])
+
+
+def test_progress_no_prerequisites():
+    progress = PrerequisiteChecker.progress(make_course("CSAI 111"), [])
+    assert (progress.status, progress.items) == (NONE_REQUIRED, [])

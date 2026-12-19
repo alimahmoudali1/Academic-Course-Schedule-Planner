@@ -14,6 +14,7 @@ from src.app.models.results import (
     NONE_REQUIRED,
     SATISFIED,
     UNDETERMINED,
+    PrereqProgress,
     PrereqResult,
 )
 
@@ -61,3 +62,16 @@ class PrerequisiteChecker:
         if missing:
             return PrereqResult(MISSING, missing)
         return PrereqResult(SATISFIED)
+
+    @staticmethod
+    def progress(course, records):
+        """FR-14: mark each prerequisite Met or Missing; the overall status comes from check().
+
+        With no records the status is UNDETERMINED and every item is None (can't check yet).
+        """
+        result = PrerequisiteChecker.check(course, records)
+        prerequisites = sorted(course.prerequisites or [], key=lambda p: p.code)
+        if result.status == UNDETERMINED:
+            return PrereqProgress(result.status, [(p, None) for p in prerequisites])
+        missing = {p.code for p in result.missing}
+        return PrereqProgress(result.status, [(p, p.code not in missing) for p in prerequisites])

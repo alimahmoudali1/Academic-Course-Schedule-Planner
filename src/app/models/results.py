@@ -25,6 +25,15 @@ class PrereqResult:
 
 
 @dataclass
+class PrereqProgress:
+    """FR-14: each prerequisite with met True/False (None when it can't be checked yet),
+    plus the overall FR-06 status. Read-only: building it never changes a plan."""
+
+    status: str
+    items: list = field(default_factory=list)  # [(prerequisite Course, met)]
+
+
+@dataclass
 class Conflict:
     """Two sections whose sessions overlap on the same day (FR-07)."""
 

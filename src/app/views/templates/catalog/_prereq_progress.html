@@ -1,0 +1,23 @@
+{# FR-14 prerequisite progress (screen "Course Details"). `progress` is a PrereqProgress; read-only. #}
+{% if progress.status == "NONE_REQUIRED" %}
+  <p><span class="badge badge-neutral">No prerequisites</span></p>
+{% else %}
+  {% if progress.status == "SATISFIED" %}
+    <p><span class="badge badge-success">Prerequisites met</span></p>
+  {% elif progress.status == "MISSING" %}
+    <p><span class="badge badge-error">Missing: {{ progress.items | rejectattr(1) | map(attribute=0) | map(attribute='code') | join(', ') }}</span></p>
+  {% else %}
+    <p><span class="badge badge-warning">Can't check yet: add your completed courses</span></p>
+    <p class="small"><a href="{{ url_for('records.list_records') }}">Completed Courses</a></p>
+  {% endif %}
+  <ul class="stack">
+    {% for pre, met in progress.items %}
+      <li class="row row-between">
+        <a href="{{ url_for('catalog.view_course', course_id=pre.id) }}"><span class="code">{{ pre.code }}</span> · {{ pre.title }}</a>
+        {% if met is none %}<span class="badge badge-neutral">Not checked</span>
+        {% elif met %}<span class="badge badge-success">Met</span>
+        {% else %}<span class="badge badge-error">Missing</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
