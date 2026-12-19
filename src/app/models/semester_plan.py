@@ -1,4 +1,4 @@
-"""SemesterPlan model: a student's plan for one term (FR-04, FR-05, FR-11).
+"""SemesterPlan model: a student's plan for one term (FR-04, FR-05, FR-09, FR-11, FR-12).
 
 Every planner rule lives here; PlanController only reads the form, calls these
 methods and shows the ValidationResult. Two rules belong to other models and
@@ -248,6 +248,69 @@ class SemesterPlan(db.Model):
 
         def apply():
             self.sections.remove(section)
+            self.updated_at = _now()
+
+        return _save(apply)
+
+    # ----- FR-12 Change a selected course section (Ahmed Osama SW) ------------
+
+    def planned_section_for(self, course_id):
+        """The planned section of this course, or None (one section per course, FR-05)."""
+        return next((s for s in self.sections if s.course_id == course_id), None)
+
+    def alternatives_for(self, course_id):
+        """FR-12: the other sections of a planned course in this term, each with its conflicts.
+
+        Returns a list of (section, conflicts); an empty conflicts list means "Fits".
+        The section being replaced is ignored by the conflict check (FR-07, excluding=).
+        """
+        current = self.planned_section_for(course_id)
+        if current is None:
+            return []
+        options = [
+            section for section in current.course.sections
+            if section.term_id == self.term_id and section.id != current.id
+        ]
+        options.sort(key=lambda s: s.section_code)
+        return [(section, self.find_conflicts(section, excluding=current.id)) for section in options]
+
+    def change_section(self, old_section_id, new_section):
+        """FR-12: replace a planned section with another section of the same course, atomically.
+
+        Only the conflict check runs (prerequisites are not re-checked: same course).
+        On any refusal or save failure the old section stays in the plan.
+        """
+        if not self.is_editable():
+            return ValidationResult(False, [READ_ONLY])
+        old = next((s for s in self.sections if s.id == old_section_id), None)
+        if old is None:
+            return ValidationResult(False, ["That section is not in your plan."])
+        if new_section is None:
+            return ValidationResult(False, ["That section does not exist."])
+
+        code = old.course.code
+        errors = []
+        if new_section.course_id != old.course_id:
+            errors.append(f"Choose another section of {code}.")
+        elif new_section.id == old.id:
+            errors.append(f"{code}-{old.section_code} is already in your plan.")
+        if new_section.term_id != self.term_id:
+            errors.append(f"{new_section.course.code}-{new_section.section_code} belongs to a different term.")
+        if errors:
+            return ValidationResult(False, errors)
+
+        for conflict in self.find_conflicts(new_section, excluding=old.id):
+            other = conflict.section_b
+            errors.append(
+                f"{code}-{new_section.section_code} conflicts with {other.course.code}-{other.section_code} on "
+                f"{conflict.day} {conflict.start:%H:%M}–{conflict.end:%H:%M}."
+            )
+        if errors:
+            return ValidationResult(False, errors)
+
+        def apply():  # one transaction: remove the old section and add the new one
+            self.sections.remove(old)
+            self.sections.append(new_section)
             self.updated_at = _now()
 
         return _save(apply)
