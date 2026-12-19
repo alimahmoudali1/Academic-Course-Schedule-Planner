@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,setup: create plan,HTTPError('400 Client Error: BAD REQUEST for url: setup: create plan'),2,2026-12-19T20:15:49Z,2026-12-19T20:15:49Z
