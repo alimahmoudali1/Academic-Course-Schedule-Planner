@@ -73,6 +73,10 @@
                     request.blueprint in ("admin", "admin_courses")) }}
         {{ nav_item(url_for('admin_sections.list_sections'), "Manage Sections", "list",
                     request.blueprint == "admin_sections") }}
+        {% if has_endpoint('admin_grades.list_grades') %}
+          {{ nav_item(url_for('admin_grades.list_grades'), "Grading Scale", "calculator",
+                      request.blueprint == "admin_grades") }}
+        {% endif %}
       </nav>
     {% endif %}
 

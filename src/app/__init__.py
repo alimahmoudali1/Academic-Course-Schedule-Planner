@@ -48,7 +48,7 @@ def _register_blueprints(app):
     controllers/                 shared: main (home page)
     controllers/auth/            log in, log out, login_required, require_role
     controllers/student/         catalog, plans, records
-    controllers/admin/           admin courses, admin sections
+    controllers/admin/           admin courses, admin sections, admin grades (FR-23)
     """
     # Shared
     from src.app.controllers.main_controller import main_bp
@@ -61,6 +61,7 @@ def _register_blueprints(app):
     # Administrator domain
     from src.app.controllers.admin.admin_course_controller import admin_bp, admin_courses_bp
     from src.app.controllers.admin.admin_section_controller import admin_sections_bp
+    from src.app.controllers.admin.admin_grade_controller import admin_grades_bp  # bonus FR-23
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -70,6 +71,7 @@ def _register_blueprints(app):
     app.register_blueprint(admin_bp)
     app.register_blueprint(admin_courses_bp)
     app.register_blueprint(admin_sections_bp)
+    app.register_blueprint(admin_grades_bp)
 
 
 def _register_error_handlers(app):
