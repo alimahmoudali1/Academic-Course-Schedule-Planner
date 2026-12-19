@@ -136,3 +136,8 @@ def test_scale_strategy_reads_grade_repository(app):
         assert strategy.is_known(label)
         assert strategy.points_for(label) == (None if pass_fail else Decimal(points))
     assert not strategy.is_known("Z")
+
+
+def test_unrounded_gpa_for_the_formula_card(calculator):
+    assert calculator.calculate([row(3, "B+"), row(2, "A"), row(3, "A-")]).unrounded_gpa == Decimal("3.625")
+    assert calculator.calculate([row(0, "A")]).unrounded_gpa is None  # no GPA, nothing to show

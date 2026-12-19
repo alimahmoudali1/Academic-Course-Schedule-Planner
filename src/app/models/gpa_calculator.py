@@ -96,6 +96,13 @@ class GpaResult:
     def ok(self):
         return self.gpa is not None
 
+    @property
+    def unrounded_gpa(self):
+        """quality points / credits before rounding (3.625), for the "How it is calculated" card."""
+        if not self.ok:
+            return None
+        return (self.quality_points / self.total_credits).normalize()
+
 
 class GpaCalculator:
     """FR-10: the GPA rule. The grading system is plugged in as a strategy."""
