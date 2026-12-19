@@ -53,4 +53,56 @@
     <button class="btn btn-primary" type="submit">Save course</button>
   </div>
 </form>
+
+{% if course %}
+  {# FR-19 (UC-20): prerequisite rules for this course; every refusal names the reason and the courses. #}
+  <section class="card" id="prerequisites">
+    <h2>Prerequisites</h2>
+    <p class="muted">A student needs every course below (any grade except F) before planning {{ course.code }}.</p>
+    {% if course.prerequisites %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Code</th><th>Title</th><th></th></tr></thead>
+          <tbody>
+            {% for pre in course.prerequisites | sort(attribute='code') %}
+              <tr>
+                <td class="code">{{ pre.code }}</td>
+                <td>{{ pre.title }}</td>
+                <td>
+                  <form method="post"
+                        action="{{ url_for('admin_courses.remove_prerequisite', course_id=course.id, prerequisite_id=pre.id) }}"
+                        onsubmit="return confirm('Remove {{ pre.code }} as a prerequisite of {{ course.code }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No prerequisites.</div>
+    {% endif %}
+
+    {% if prerequisite_choices %}
+      <form class="form-row" method="post" action="{{ url_for('admin_courses.add_prerequisite', course_id=course.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field field-wide">
+          <label for="prerequisite_id">Add a prerequisite</label>
+          <select id="prerequisite_id" name="prerequisite_id" required>
+            <option value="">Choose a course</option>
+            {% for choice in prerequisite_choices %}
+              <option value="{{ choice.id }}">{{ choice.code }} · {{ choice.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Add prerequisite</button>
+        </div>
+      </form>
+      <p class="field-hint form-note">A rule that would create a cycle (for example A requires B and B requires A) is refused.</p>
+    {% endif %}
+  </section>
+{% endif %}
 {% endblock %}
