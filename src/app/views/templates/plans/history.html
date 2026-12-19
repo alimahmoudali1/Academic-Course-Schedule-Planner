@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Planning History{% endblock %}
+{% block breadcrumb %}Workspace / Planning History{% endblock %}
+{% block content %}
+{# HistoryView (Design v1.1): FR-15 every plan, newest term first; past plans open read-only #}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">Workspace</div>
+    <h1>Planning History</h1>
+    <p class="subtitle">All your semester plans, newest term first. Plans for past terms open read-only.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('plans.new_plan') }}">Create plan</a>
+  </div>
+</header>
+
+{% if load_failed %}
+  <div class="flash flash-error" role="alert">
+    <p>We couldn't load your plans. Please try again.</p>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('plans.view_history') }}">Retry</a>
+  </div>
+{% elif plans %}
+  <section class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Term</th><th>Dates</th><th>Courses</th><th>Credits</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for plan in plans %}
+            {% set editable = plan.is_editable() %}
+            <tr>
+              <td>{{ plan.term.name }}</td>
+              <td class="muted">{{ plan.term.start_date.strftime('%b %d, %Y') }} – {{ plan.term.end_date.strftime('%b %d, %Y') }}</td>
+              <td>{{ plan.sections | length }}</td>
+              <td>{{ plan.total_credits() }}</td>
+              <td>
+                {% if not editable %}
+                  <span class="badge badge-neutral">Past · read-only</span>
+                {% elif plan.term.is_active %}
+                  <span class="badge badge-success">Current</span>
+                {% else %}
+                  <span class="badge badge-info">Upcoming</span>
+                {% endif %}
+              </td>
+              <td><a class="btn btn-ghost btn-sm" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="card">
+    <div class="empty-state">
+      <p>You haven't created a plan yet.</p>
+      <a class="btn btn-primary" href="{{ url_for('plans.new_plan') }}">Create plan</a>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
