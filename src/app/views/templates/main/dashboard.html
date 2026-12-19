@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{# StudentDashboardView: FR-24. No rules here; every number and the "Next step" line come from DashboardSummary. #}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ summary.active_term.name if summary and summary.active_term else "Workspace" }}</div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Your GPA, completed credits and this term's plan at a glance.</p>
+  </div>
+</header>
+
+{% if load_failed %}
+  <div class="flash flash-error" role="alert">
+    <p>We couldn't load your dashboard. Please try again.</p>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('main.dashboard') }}">Retry</a>
+  </div>
+{% else %}
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>GPA and credits</h2>
+      {% if summary.gpa is not none %}
+        <p><strong class="code">{{ summary.gpa }}</strong> <span class="muted">on a 4.00 scale</span></p>
+      {% else %}
+        <p><span class="badge badge-neutral">No GPA yet</span></p>
+        <p class="muted small">Add completed courses with grades to see it.
+          <a href="{{ url_for('records.list_records') }}">Completed Courses</a></p>
+      {% endif %}
+      <p>{{ summary.completed_credits }} completed credit hours</p>
+      {% if has_endpoint('records.calculate_gpa') %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('records.calculate_gpa') }}">GPA Calculator →</a>
+      {% endif %}
+    </section>
+
+    {% if summary.active_term %}
+      <section class="card">
+        <h2>Plan for {{ summary.active_term.name }}</h2>
+        {% if summary.plan %}
+          <p>{{ summary.planned_credits }} credit hours · {{ summary.planned_courses }} course{{ '' if summary.planned_courses == 1 else 's' }}</p>
+          {% if summary.conflicts %}
+            <p><span class="badge badge-error">{{ summary.conflicts | length }} time conflict{{ '' if summary.conflicts | length == 1 else 's' }}</span></p>
+          {% else %}
+            <p><span class="badge badge-success">No conflicts</span></p>
+          {% endif %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('plans.view_plan', plan_id=summary.plan.id) }}">Open plan</a>
+        {% else %}
+          <p><span class="badge badge-neutral">No plan for {{ summary.active_term.name }} yet</span></p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('plans.new_plan') }}">Create a plan</a>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+
+  <section class="card">
+    <h2>Next step</h2>
+    <p>{{ summary.message }}</p>
+  </section>
+{% endif %}
+{% endblock %}

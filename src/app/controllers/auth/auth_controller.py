@@ -88,9 +88,11 @@ def _safe_next(target):
 
 
 def _home_for(user):
-    """UC-21 step 4: students go to Courses, administrators to Manage Courses."""
+    """UC-21 step 4: students go to their Dashboard (FR-24), administrators to Manage Courses."""
     if user.is_admin() and "admin.dashboard" in current_app.view_functions:
         return url_for("admin.dashboard")
+    if not user.is_admin() and "main.dashboard" in current_app.view_functions:
+        return url_for("main.dashboard")
     return url_for("catalog.list_courses")
 
 

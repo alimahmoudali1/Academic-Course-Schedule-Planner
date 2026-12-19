@@ -11,6 +11,9 @@
   </p>
   {% if g.user %}
     <a class="btn btn-primary" href="{{ url_for('catalog.list_courses') }}">Browse courses</a>
+    {% if not g.user.is_admin() and has_endpoint('main.dashboard') %}
+      <a class="btn btn-secondary" href="{{ url_for('main.dashboard') }}">Open dashboard</a>
+    {% endif %}
   {% else %}
     <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Log in to start</a>
   {% endif %}
