@@ -3,7 +3,7 @@
 {% block title %}Plan · {{ plan.term.name }}{% endblock %}
 {% block breadcrumb %}Workspace / My Plans / {{ plan.term.name }}{% endblock %}
 {% block content %}
-{# PlannerView (Design v1.1): FR-05 add a section, FR-11 remove a section #}
+{# PlannerView (Design v1.1): FR-05 add a section, FR-09 credit hours, FR-11 remove a section, FR-12 change a section #}
 <a class="back-link" href="{{ url_for('plans.new_plan') }}">{{ icon("arrow-left", "inline-icon") }} My plans</a>
 
 <header class="page-header">
@@ -59,12 +59,16 @@
               </td>
               {% if editable %}
                 <td>
+                  <div class="actions">
+                  {# FR-12: pick another section of the same course #}
+                  <a class="btn btn-secondary btn-sm" href="{{ url_for('plans.list_alternatives', plan_id=plan.id, course_id=section.course.id) }}">Change section</a>
                   <form method="post"
                         action="{{ url_for('plans.remove_section', plan_id=plan.id, section_id=section.id) }}"
                         onsubmit="return confirm('Remove {{ section.course.code }}-{{ section.section_code }} from your plan?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-danger btn-sm" type="submit">Remove</button>
                   </form>
+                  </div>
                 </td>
               {% endif %}
             </tr>

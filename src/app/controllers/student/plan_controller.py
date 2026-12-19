@@ -1,11 +1,13 @@
 """Plan controller (FR-04 Create a semester plan, FR-05 Add a section, FR-08 Weekly timetable,
-FR-11 Remove a section, FR-20 Plan summary).
+FR-11 Remove a section, FR-12 Change a section, FR-20 Plan summary).
 
 GET  /plans/new                                   -> new_plan()          my plans + create form
 POST /plans                                       -> create_plan()       FR-04
 GET  /plans/<plan_id>                             -> view_plan()         the plan page
 POST /plans/<plan_id>/sections                    -> add_section()       FR-05 (SD-2)
 POST /plans/<plan_id>/sections/<section_id>/delete-> remove_section()    FR-11
+GET  /plans/<plan_id>/courses/<course_id>/alternatives -> list_alternatives()  FR-12 (SD-3)
+POST /plans/<plan_id>/sections/<section_id>/replace    -> change_section()     FR-12 (SD-3)
 POST /plans/add                                   -> add_from_catalog()  "Add to plan" on a course page
 GET  /plans/<plan_id>/timetable                   -> view_timetable()    FR-08 weekly grid
 GET  /plans/<plan_id>/summary                     -> view_summary()      FR-20 read-only summary
@@ -122,6 +124,43 @@ def remove_section(plan_id, section_id):
         for error in result.errors:
             flash(error, "error")
     return redirect(url_for("plans.view_plan", plan_id=plan.id))
+
+
+@plans_bp.route("/<int:plan_id>/courses/<int:course_id>/alternatives", methods=["GET"])
+@require_role(STUDENT)
+def list_alternatives(plan_id, course_id):
+    """FR-12 (SD-3, part 1): the other sections of a planned course, each marked Fits or Conflicts."""
+    plan = _own_plan_or_403(plan_id)
+    current = plan.planned_section_for(course_id)
+    if current is None:
+        flash("That course is not in your plan.", "error")
+        return redirect(url_for("plans.view_plan", plan_id=plan.id))
+    return render_template(
+        "plans/alternatives.html",
+        plan=plan,
+        current=current,
+        options=plan.alternatives_for(course_id),
+        editable=plan.is_editable(),
+    )
+
+
+@plans_bp.route("/<int:plan_id>/sections/<int:section_id>/replace", methods=["POST"])
+@require_role(STUDENT)
+def change_section(plan_id, section_id):
+    """FR-12 (SD-3, part 2): replace the planned section; the rules are in SemesterPlan.change_section."""
+    plan = _own_plan_or_403(plan_id)
+    old = next((s for s in plan.sections if s.id == section_id), None)
+    new_section = SemesterPlan.find_section(request.form.get("new_section_id", type=int))
+    result = plan.change_section(section_id, new_section)
+    if result.ok:
+        flash(f"{new_section.course.code}: section {old.section_code} changed to {new_section.section_code}.",
+              "success")
+        return redirect(url_for("plans.view_plan", plan_id=plan.id))
+    for error in result.errors:
+        flash(error, "error")
+    if old is None:
+        return redirect(url_for("plans.view_plan", plan_id=plan.id))
+    return redirect(url_for("plans.list_alternatives", plan_id=plan.id, course_id=old.course_id))
 
 
 @plans_bp.route("/add", methods=["POST"])
