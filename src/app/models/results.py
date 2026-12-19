@@ -69,3 +69,21 @@ class PlanSummary:
 
     def has_conflicts(self):
         return bool(self.conflicts)
+
+
+@dataclass
+class CopyResult:
+    """Outcome of copying a plan to another term (FR-25).
+
+    plan is the new plan, or None when nothing was created; copied lists the sections
+    added to it; skipped lists (label, reason) for every section that couldn't be copied.
+    """
+
+    plan: object = None
+    copied: list = field(default_factory=list)
+    skipped: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+
+    @property
+    def ok(self):
+        return self.plan is not None

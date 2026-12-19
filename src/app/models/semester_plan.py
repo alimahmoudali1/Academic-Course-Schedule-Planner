@@ -17,7 +17,7 @@ from src.app.models.academic_term import AcademicTerm
 from src.app.models.course import Course
 from src.app.models.course_section import CourseSection
 from src.app.models.prerequisite_checker import PrerequisiteChecker
-from src.app.models.results import MISSING, ValidationResult
+from src.app.models.results import MISSING, CopyResult, ValidationResult
 
 READ_ONLY = "Plans for past terms are read-only."
 SAVE_FAILED = "Save failed. Your plan was not changed."
@@ -314,6 +314,65 @@ class SemesterPlan(db.Model):
             self.updated_at = _now()
 
         return _save(apply)
+
+    # ----- FR-25 Copy a plan to another term (Ahmed Osama SW) -----------------
+
+    def copy_to(self, term_id):
+        """FR-25: a new plan in an editable term with the same course and section codes.
+
+        Each section goes through the FR-05 checks (prerequisites, conflicts with the sections
+        already copied). Sections that pass are saved in one transaction; every section that
+        couldn't be copied is listed with its reason. The source plan never changes.
+        """
+        from src.app.repositories import RecordRepository  # Team Rule 5: no circular import
+
+        term = db.session.get(AcademicTerm, term_id) if term_id else None
+        if term is None:
+            return CopyResult(errors=["Please choose a term."])
+        if not self.term_is_open(term):
+            return CopyResult(errors=["You can only copy a plan to the current or a future term."])
+        if term.id == self.term_id:
+            return CopyResult(errors=["Choose a different term to copy this plan to."])
+        if self.find_for(self.student_id, term.id) is not None:
+            return CopyResult(errors=[f"You already have a plan for {term.name}."])
+
+        records = RecordRepository.list_for_student(self.student_id)
+        copied, skipped = [], []
+        for section in self.ordered_sections():
+            label = f"{section.course.code}-{section.section_code}"
+            target = CourseSection.query.filter_by(
+                course_id=section.course_id, term_id=term.id, section_code=section.section_code
+            ).first()
+            if target is None:
+                offered = any(s.term_id == term.id for s in section.course.sections)
+                reason = (f"Section {section.section_code} is not offered in {term.name}." if offered
+                          else f"{section.course.code} is not offered in {term.name}.")
+                skipped.append((label, reason))
+                continue
+            prereq = PrerequisiteChecker.check(target.course, records)
+            if not prereq.allows_add:
+                reason = (f"Missing prerequisite(s): {', '.join(c.code for c in prereq.missing)}."
+                          if prereq.status == MISSING else
+                          "Can't check prerequisites yet: add your completed courses first.")
+                skipped.append((label, reason))
+                continue
+            clashes = conflict_rules.find_conflicts(target, copied)
+            if clashes:
+                c = clashes[0]
+                skipped.append((label, f"Conflicts with {c.section_b.course.code}-{c.section_b.section_code} "
+                                       f"on {c.day} {c.start:%H:%M}–{c.end:%H:%M}."))
+                continue
+            copied.append(target)
+
+        if not copied:
+            return CopyResult(skipped=skipped, errors=["Nothing could be copied."])
+
+        plan = SemesterPlan(student_id=self.student_id, term=term)
+        plan.sections.extend(copied)
+        result = _save(lambda: db.session.add(plan))
+        if not result.ok:
+            return CopyResult(skipped=skipped, errors=result.errors)
+        return CopyResult(plan=plan, copied=copied, skipped=skipped)
 
 
 def _save(change):
