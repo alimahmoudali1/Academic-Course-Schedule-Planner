@@ -31,6 +31,7 @@ class DashboardSummary:
 
     gpa: object = None                 # Decimal with 2 places, or None (no graded courses)
     completed_credits: int = 0         # credits of records that count as completed (not F)
+    record_count: int = 0              # number of completed-course records (SRS v2 FR-24)
     active_term: object = None         # AcademicTerm, or None when no term exists
     plan: object = None                # the student's SemesterPlan for the active term, or None
     planned_credits: int = 0           # FR-09
@@ -54,6 +55,7 @@ class StudentDashboard:
             completed_credits=sum(
                 record.course.credits for record in records if record.counts_as_completed()
             ),
+            record_count=len(records),
             active_term=AcademicTerm.get_active(),
         )
 

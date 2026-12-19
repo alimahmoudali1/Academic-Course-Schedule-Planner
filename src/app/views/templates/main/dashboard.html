@@ -26,7 +26,7 @@
         <p class="muted small">Add completed courses with grades to see it.
           <a href="{{ url_for('records.list_records') }}">Completed Courses</a></p>
       {% endif %}
-      <p>{{ summary.completed_credits }} completed credit hours</p>
+      <p>{{ summary.record_count }} completed course{{ '' if summary.record_count == 1 else 's' }} · {{ summary.completed_credits }} completed credit hours</p>
       {% if has_endpoint('records.calculate_gpa') %}
         <a class="btn btn-ghost btn-sm" href="{{ url_for('records.calculate_gpa') }}">GPA Calculator →</a>
       {% endif %}
@@ -45,7 +45,7 @@
           <a class="btn btn-primary btn-sm" href="{{ url_for('plans.view_plan', plan_id=summary.plan.id) }}">Open plan</a>
         {% else %}
           <p><span class="badge badge-neutral">No plan for {{ summary.active_term.name }} yet</span></p>
-          <a class="btn btn-primary btn-sm" href="{{ url_for('plans.new_plan') }}">Create a plan</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('plans.new_plan') }}">Create plan</a>
         {% endif %}
       </section>
     {% endif %}
@@ -54,6 +54,22 @@
   <section class="card">
     <h2>Next step</h2>
     <p>{{ summary.message }}</p>
+  </section>
+
+  <section class="card">
+    <h2>Quick links</h2>
+    <div class="row">
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('catalog.list_courses') }}">Course Catalog</a>
+      {% if has_endpoint('plans.new_plan') %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('plans.new_plan') }}">My Plans</a>
+      {% endif %}
+      {% if summary.plan and has_endpoint('plans.view_timetable') %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('plans.view_timetable', plan_id=summary.plan.id) }}">Weekly Timetable</a>
+      {% endif %}
+      {% if has_endpoint('records.calculate_gpa') %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('records.calculate_gpa') }}">GPA Calculator</a>
+      {% endif %}
+    </div>
   </section>
 {% endif %}
 {% endblock %}
