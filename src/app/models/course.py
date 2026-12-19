@@ -5,9 +5,6 @@ rules) are at the end of the class.
 """
 import re
 
-from sqlalchemy import or_
-from sqlalchemy.exc import SQLAlchemyError
-
 from src.app.extensions import db
 from src.app.models.results import ValidationResult
 
@@ -56,43 +53,22 @@ class Course(db.Model):
             return []
         return [s for s in self.sections if s.term_id == term.id]
 
-    # ----- Catalog queries -------------------------------------------------
+    # ----- Catalog queries (run by CourseRepository, bonus 1C) -------------
 
     @classmethod
     def find(cls, course_id):
         """The course with this id, or None."""
-        return db.session.get(cls, course_id)
+        return _courses().find(course_id)
 
     @classmethod
     def count(cls):
         """Number of courses in the catalog."""
-        return cls.query.count()
+        return _courses().count()
 
     @classmethod
     def search(cls, keyword=None, department=None, credits=None):
-        """FR-01 / FR-02: return catalog courses matching the keyword and filters.
-
-        - keyword matches the course code or title (case-insensitive).
-        - an empty keyword and no filters return the full catalog.
-        """
-        query = cls.query
-        keyword = (keyword or "").strip()
-        if keyword:
-            pattern = f"%{keyword}%"
-            # Also match codes typed without the space, e.g. "CSAI203".
-            compact = f"%{keyword.replace(' ', '')}%"
-            query = query.filter(
-                or_(
-                    cls.code.ilike(pattern),
-                    db.func.replace(cls.code, " ", "").ilike(compact),
-                    cls.title.ilike(pattern),
-                )
-            )
-        if department:
-            query = query.filter(cls.department == department)
-        if credits is not None:
-            query = query.filter(cls.credits == credits)
-        return query.order_by(cls.code)
+        """FR-01 / FR-02: courses matching the keyword (code or title) and the filters."""
+        return _courses().search(keyword, department, credits)
 
     @classmethod
     def search_page(cls, keyword=None, department=None, credits=None, page=1, per_page=12):
@@ -104,14 +80,12 @@ class Course(db.Model):
     @classmethod
     def departments(cls):
         """Distinct department codes, used to fill the filter drop-down."""
-        rows = db.session.query(cls.department).distinct().order_by(cls.department)
-        return [row[0] for row in rows]
+        return _courses().departments()
 
     @classmethod
     def credit_values(cls):
         """Distinct credit-hour values, used to fill the filter drop-down."""
-        rows = db.session.query(cls.credits).distinct().order_by(cls.credits)
-        return [row[0] for row in rows]
+        return _courses().credit_values()
 
     # ----- FR-16 Manage course catalog (Ziad Massad) -------------------------
 
@@ -125,12 +99,12 @@ class Course(db.Model):
     @classmethod
     def find_by_code(cls, code):
         """The course with this code (any spacing or case), or None."""
-        return cls.query.filter_by(code=cls.normalize_code(code)).first()
+        return _courses().find_by_code(cls.normalize_code(code))
 
     @classmethod
     def all_for_admin(cls):
         """Every course, sorted by code (Manage Courses page and course pickers)."""
-        return cls.query.order_by(cls.code).all()
+        return _courses().all()
 
     @staticmethod
     def _read_fields(title, department, credits, errors):
@@ -175,7 +149,7 @@ class Course(db.Model):
 
         course = cls(code=code, title=title, department=department, credits=credits,
                      description=str(description or "").strip())
-        return _save(lambda: db.session.add(course))
+        return _courses().add(course, SAVE_FAILED)
 
     def update(self, title, department, credits, description=""):
         """FR-16 edit: the code can't be changed; the old values stay on any error."""
@@ -194,12 +168,12 @@ class Course(db.Model):
 
     def usage(self):
         """What still uses this course: every reason that blocks a delete (FR-16)."""
-        from src.app.models.completed_course_record import CompletedCourseRecord  # avoids a circular import
+        from src.app.repositories.record_repository import RecordRepository  # no circular import
 
         reasons = []
         if self.sections:
             reasons.append(f"{self.code} has {_plural(len(self.sections), 'section')}.")
-        records = CompletedCourseRecord.query.filter_by(course_id=self.id).count()
+        records = RecordRepository.count_for_course(self.id)
         if records:
             reasons.append(f"{self.code} is in {_plural(records, 'completed-course record')}.")
         required_by = sorted(course.code for course in self.required_by)
@@ -215,7 +189,7 @@ class Course(db.Model):
 
         def apply():
             self.prerequisites = []  # its own rules go with it
-            db.session.delete(self)
+            _courses().stage_delete(self)
 
         return _save(apply)
 
@@ -275,12 +249,13 @@ def _plural(count, word):
     return f"{count} {word}{'' if count == 1 else 's'}"
 
 
+def _courses():
+    """CourseRepository, imported when first needed (it imports this module)."""
+    from src.app.repositories.course_repository import CourseRepository
+
+    return CourseRepository
+
+
 def _save(change):
-    """Apply a change and commit; on a database error roll back so nothing changes."""
-    try:
-        change()
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        return ValidationResult(False, [SAVE_FAILED])
-    return ValidationResult(True)
+    """Apply a change and commit through the repository layer; on failure nothing changes."""
+    return _courses().save(SAVE_FAILED, change)

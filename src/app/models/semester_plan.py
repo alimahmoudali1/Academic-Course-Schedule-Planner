@@ -14,7 +14,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.app.extensions import db
 from src.app.models import conflicts as conflict_rules
 from src.app.models.academic_term import AcademicTerm
-from src.app.models.course import Course
 from src.app.models.course_section import CourseSection
 from src.app.models.prerequisite_checker import PrerequisiteChecker
 from src.app.models.results import MISSING, CopyResult, ValidationResult
@@ -76,12 +75,12 @@ class SemesterPlan(db.Model):
     @classmethod
     def find(cls, plan_id):
         """The plan with this id, or None."""
-        return db.session.get(cls, plan_id)
+        return _repo("plan").find(plan_id)
 
     @classmethod
     def find_for(cls, student_id, term_id):
         """The student's plan for this term, or None."""
-        return cls.query.filter_by(student_id=student_id, term_id=term_id).first()
+        return _repo("plan").find_for(student_id, term_id)
 
     @classmethod
     def find_for_student(cls, plan_id, student_id):
@@ -94,12 +93,7 @@ class SemesterPlan(db.Model):
     @classmethod
     def list_for_student(cls, student_id):
         """The student's plans, newest term first."""
-        return (
-            cls.query.filter_by(student_id=student_id)
-            .join(cls.term)
-            .order_by(AcademicTerm.start_date.desc())
-            .all()
-        )
+        return _repo("plan").list_for_student(student_id)
 
     @classmethod
     def history_for(cls, student_id):
@@ -107,15 +101,13 @@ class SemesterPlan(db.Model):
         try:
             return cls.list_for_student(student_id)
         except SQLAlchemyError:
-            db.session.rollback()  # leave the session usable for the error page
+            _repo("plan").rollback()  # leave the session usable for the error page
             return None
 
     @staticmethod
     def find_section(section_id):
         """The section with this id, or None."""
-        if section_id is None:
-            return None
-        return db.session.get(CourseSection, section_id)
+        return _repo("section").find(section_id)
 
     @staticmethod
     def term_is_open(term, today=None):
@@ -125,7 +117,7 @@ class SemesterPlan(db.Model):
     @classmethod
     def terms_for_form(cls, today=None):
         """Terms a student may create a plan for (active and future), earliest first."""
-        terms = AcademicTerm.query.order_by(AcademicTerm.start_date).all()
+        terms = _repo("term").list_by_start()
         return [term for term in terms if cls.term_is_open(term, today)]
 
     def is_editable(self, today=None):
@@ -146,12 +138,7 @@ class SemesterPlan(db.Model):
     def available_sections(self):
         """Sections of this plan's term that aren't in the plan yet (for the add form)."""
         planned = {section.id for section in self.sections}
-        sections = (
-            CourseSection.query.filter_by(term_id=self.term_id)
-            .join(CourseSection.course)
-            .order_by(Course.code, CourseSection.section_code)
-            .all()
-        )
+        sections = _repo("section").in_term(self.term_id)
         return [section for section in sections if section.id not in planned]
 
     def total_credits(self):
@@ -177,7 +164,7 @@ class SemesterPlan(db.Model):
         """
         if term_id in (None, ""):
             return ValidationResult(False, ["Please choose a term."]), None
-        term = db.session.get(AcademicTerm, term_id)
+        term = _repo("term").find(term_id)
         if term is None:
             return ValidationResult(False, ["The selected term does not exist."]), None
 
@@ -189,7 +176,7 @@ class SemesterPlan(db.Model):
             return ValidationResult(False, [READ_ONLY]), None
 
         plan = cls(student_id=student_id, term=term)
-        result = _save(lambda: db.session.add(plan))
+        result = _repo("plan").add(plan, SAVE_FAILED)
         return result, (plan if result.ok else None)
 
     def add_section(self, section, records):
@@ -326,7 +313,7 @@ class SemesterPlan(db.Model):
         """
         from src.app.repositories import RecordRepository  # Team Rule 5: no circular import
 
-        term = db.session.get(AcademicTerm, term_id) if term_id else None
+        term = _repo("term").find(term_id) if term_id else None
         if term is None:
             return CopyResult(errors=["Please choose a term."])
         if not self.term_is_open(term):
@@ -340,9 +327,7 @@ class SemesterPlan(db.Model):
         copied, skipped = [], []
         for section in self.ordered_sections():
             label = f"{section.course.code}-{section.section_code}"
-            target = CourseSection.query.filter_by(
-                course_id=section.course_id, term_id=term.id, section_code=section.section_code
-            ).first()
+            target = _repo("section").find_by_code(section.course_id, term.id, section.section_code)
             if target is None:
                 offered = any(s.term_id == term.id for s in section.course.sections)
                 reason = (f"Section {section.section_code} is not offered in {term.name}." if offered
@@ -369,18 +354,19 @@ class SemesterPlan(db.Model):
 
         plan = SemesterPlan(student_id=self.student_id, term=term)
         plan.sections.extend(copied)
-        result = _save(lambda: db.session.add(plan))
+        result = _repo("plan").add(plan, SAVE_FAILED)
         if not result.ok:
             return CopyResult(skipped=skipped, errors=result.errors)
         return CopyResult(plan=plan, copied=copied, skipped=skipped)
 
 
+def _repo(name):
+    """The repository that runs this model's queries (bonus 1C), imported when first needed."""
+    from src.app.repositories import PlanRepository, SectionRepository, TermRepository
+
+    return {"plan": PlanRepository, "section": SectionRepository, "term": TermRepository}[name]
+
+
 def _save(change):
-    """Apply a change and commit; on a database error roll back so the plan is unchanged."""
-    try:
-        change()
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        return ValidationResult(False, [SAVE_FAILED])
-    return ValidationResult(True)
+    """Apply a change and commit through the repository layer; on failure nothing changes."""
+    return _repo("plan").save(SAVE_FAILED, change)
