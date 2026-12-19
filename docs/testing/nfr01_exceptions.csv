@@ -1,0 +1,8 @@
+Count,Message,Traceback,Nodes
+2,'NoneType' object has no attribute 'group',"  File ""D:\sw-project_csai203\Academic-Course-Schedule-Planner\.venv\Lib\site-packages\locust\user\users.py"", line 173, in run
+    self.on_start()
+    ~~~~~~~~~~~~~^^
+  File ""D:\sw-project_csai203\Academic-Course-Schedule-Planner\tests\performance\locustfile.py"", line 37, in on_start
+    self.plan_id = re.search(r""/plans/(\d+)"", response.url).group(1)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+",local
