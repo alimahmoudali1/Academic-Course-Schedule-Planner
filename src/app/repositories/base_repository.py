@@ -45,3 +45,18 @@ class BaseRepository:
     def delete(cls, obj, message):
         """Delete an object and commit."""
         return cls.save(message, lambda: db.session.delete(obj))
+
+    @staticmethod
+    def stage_add(obj):
+        """Put a new object in the session without committing (use inside a save() change)."""
+        db.session.add(obj)
+
+    @staticmethod
+    def stage_delete(obj):
+        """Mark an object for deletion without committing (use inside a save() change)."""
+        db.session.delete(obj)
+
+    @staticmethod
+    def rollback():
+        """After a failed read, leave the session usable (error pages, /health)."""
+        db.session.rollback()

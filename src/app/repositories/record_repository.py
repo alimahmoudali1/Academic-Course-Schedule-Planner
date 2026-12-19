@@ -65,3 +65,8 @@ class RecordRepository(BaseRepository):
             GradeScale.grade_label == label
         )
         return db.session.query(query.exists()).scalar()
+
+    @staticmethod
+    def count_for_course(course_id):
+        """How many completed-course records name this course (blocks a course delete, FR-16)."""
+        return CompletedCourseRecord.query.filter_by(course_id=course_id).count()
