@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}GPA Calculator{% endblock %}
+{% block content %}
+{# GpaView (Design v1.1), screen "GPA Calculator": FR-10. No rules here: the numbers come from GpaResult. #}
+{% set term = active_term() %}
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ term.name if term else "Workspace" }}</div>
+    <h1>GPA Calculator</h1>
+    <p class="subtitle">Your GPA from graded completed courses. Add what-if rows to see how a grade would change it.</p>
+  </div>
+</header>
+
+{% if result and result.errors_by_row %}
+  <div class="flash flash-error" role="alert">{{ result.message }}</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('records.calculate_gpa') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="grid grid-detail">
+    <div class="stack">
+      <section class="card">
+        <h2>From your records</h2>
+        {% if records %}
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Course</th><th>Credits</th><th>Grade</th><th>Points</th></tr></thead>
+              <tbody>
+                {% for record in records %}
+                  {% set points = result.points_by_row.get(loop.index0) if result else none %}
+                  <tr>
+                    <td><span class="code">{{ record.course.code }}</span><br><span class="muted small">{{ record.course.title }}</span></td>
+                    <td>{{ record.course.credits }}</td>
+                    <td>{{ record.grade.grade_label if record.grade else '—' }}</td>
+                    <td>
+                      {% if points is not none %}{{ points }}
+                      {% elif record.grade and record.grade.is_pass_fail %}<span class="muted small">Pass/fail · not counted</span>
+                      {% elif not record.grade %}<span class="muted small">No grade yet</span>
+                      {% else %}—{% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">You haven't added any completed courses yet.
+            <a href="{{ url_for('records.list_records') }}">Completed Courses</a></div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>What-if rows</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Credits</th><th>Grade</th><th>Points</th><th></th></tr></thead>
+            <tbody>
+              {% for row in what_if %}
+                {% set index = what_if_offset + loop.index0 %}
+                {% set row_errors = result.errors_by_row.get(index) if result else none %}
+                <tr class="{{ 'row-invalid' if row_errors }}">
+                  <td>
+                    <input class="input input-xs" type="text" inputmode="numeric" name="whatif_credits"
+                           value="{{ row.credits }}" aria-label="Credits for what-if row {{ loop.index }}"
+                           {% if row_errors %}aria-invalid="true"{% endif %}>
+                  </td>
+                  <td>
+                    <select class="select" name="whatif_grade" aria-label="Grade for what-if row {{ loop.index }}"
+                            {% if row_errors %}aria-invalid="true"{% endif %}>
+                      <option value="">Choose…</option>
+                      {% for grade in grades %}
+                        <option value="{{ grade.grade_label }}" {% if row.grade == grade.grade_label %}selected{% endif %}>{{ grade.grade_label }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td>{% if result and result.points_by_row.get(index) is not none %}{{ result.points_by_row[index] }}{% else %}—{% endif %}</td>
+                  <td>
+                    {% if row_errors %}
+                      <strong class="row-invalid-title">Fix this row</strong>
+                      {% for message in row_errors %}<div class="small">{{ message }}</div>{% endfor %}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" type="submit" name="action" value="add_row">+ Add row</button>
+          <button class="btn btn-primary" type="submit" name="action" value="calculate">Calculate</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      {% if result and result.ok %}
+        <section class="card result-card">
+          <div class="eyebrow">Your GPA</div>
+          <div class="result-gpa">{{ result.gpa }}</div>
+          <p class="result-note">on a 4.00 scale{% if has_what_if %} · includes what-if rows{% endif %}</p>
+          <dl class="result-totals">
+            <div><dt>Total credits</dt><dd>{{ result.total_credits }}</dd></div>
+            <div><dt>Quality points</dt><dd>{{ result.quality_points }}</dd></div>
+          </dl>
+        </section>
+        <section class="card">
+          <h2>How it is calculated</h2>
+          <p>GPA = Σ(credits × grade points) ÷ Σ credits</p>
+          <p class="code">= {{ result.quality_points }} ÷ {{ result.total_credits }} = {{ result.unrounded_gpa }} → {{ result.gpa }}</p>
+          <p class="muted small">Pass/fail grades are not counted. What-if rows are not saved.</p>
+        </section>
+      {% elif result and not result.errors_by_row %}
+        {# FR-10 alternative flow, UI_States "GPA Calculator": no graded rows, so no GPA #}
+        <section class="card">
+          <div class="empty-state">{{ result.message }}</div>
+          <p class="muted small">Pass/fail grades are not counted. What-if rows are not saved.</p>
+        </section>
+      {% else %}
+        <section class="card">
+          <h2>How it is calculated</h2>
+          <p>GPA = Σ(credits × grade points) ÷ Σ credits</p>
+          <p class="muted small">Pass/fail grades are not counted. What-if rows are not saved.</p>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}
