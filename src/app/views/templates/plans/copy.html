@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Copy plan · {{ plan.term.name }}{% endblock %}
+{% block breadcrumb %}Workspace / My Plans / {{ plan.term.name }} / Copy{% endblock %}
+{% block content %}
+{# CopyPlanView (Design v2.0): FR-25 copy a plan to another term #}
+<a class="back-link" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">{{ icon("arrow-left", "inline-icon") }} Back to plan</a>
+
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ plan.term.name }}</div>
+    <h1>Copy plan to another term</h1>
+    <p class="subtitle">Each course keeps its section code. Every section is checked for prerequisites and
+      time conflicts; this plan doesn't change.</p>
+  </div>
+</header>
+
+{% if result %}
+  <div class="flash flash-error" role="alert">
+    {% for error in result.errors %}<p>{{ error }}</p>{% endfor %}
+    {% if existing %}
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('plans.view_plan', plan_id=existing.id) }}">Open the {{ existing.term.name }} plan</a>
+    {% endif %}
+    {% if result.skipped %}
+      <ul>{% for label, reason in result.skipped %}<li>{{ label }}: {{ reason }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+{% endif %}
+
+<section class="card">
+  <h2>{{ plan.sections | length }} section{{ '' if plan.sections | length == 1 else 's' }} to copy</h2>
+  <ul class="muted">
+    {% for section in plan.ordered_sections() %}
+      <li>{{ section.course.code }}-{{ section.section_code }} · {{ section.course.title }}</li>
+    {% endfor %}
+  </ul>
+  {% if terms %}
+    <form class="form-row" method="post" action="{{ url_for('plans.copy_plan', plan_id=plan.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="term_id">Copy to</label>
+        <select id="term_id" name="term_id" required>
+          <option value="">Choose a term</option>
+          {% for term in terms %}
+            <option value="{{ term.id }}" {% if selected_term_id == term.id %}selected{% endif %}>{{ term.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Copy plan</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="muted">There is no other current or upcoming term to copy to.</p>
+  {% endif %}
+</section>
+{% endblock %}

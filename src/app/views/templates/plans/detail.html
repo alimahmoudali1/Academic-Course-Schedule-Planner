@@ -19,6 +19,10 @@
   <div class="actions">
     <a class="btn btn-secondary" href="{{ url_for('plans.view_timetable', plan_id=plan.id) }}">Weekly timetable</a>
     <a class="btn btn-ghost" href="{{ url_for('plans.view_summary', plan_id=plan.id) }}">Preview plan</a>
+    {# FR-25 (bonus): start next term's plan from this one #}
+    {% if sections %}
+      <a class="btn btn-ghost" href="{{ url_for('plans.copy_plan', plan_id=plan.id) }}">Copy to another term</a>
+    {% endif %}
   </div>
 </header>
 
