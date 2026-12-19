@@ -101,6 +101,15 @@ class SemesterPlan(db.Model):
             .all()
         )
 
+    @classmethod
+    def history_for(cls, student_id):
+        """FR-15: the student's plans, newest term first, or None if they couldn't be loaded."""
+        try:
+            return cls.list_for_student(student_id)
+        except SQLAlchemyError:
+            db.session.rollback()  # leave the session usable for the error page
+            return None
+
     @staticmethod
     def find_section(section_id):
         """The section with this id, or None."""

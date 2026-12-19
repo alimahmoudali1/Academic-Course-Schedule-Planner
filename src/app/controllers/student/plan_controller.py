@@ -9,6 +9,7 @@ POST /plans/<plan_id>/sections/<section_id>/delete-> remove_section()    FR-11
 POST /plans/add                                   -> add_from_catalog()  "Add to plan" on a course page
 GET  /plans/<plan_id>/timetable                   -> view_timetable()    FR-08 weekly grid
 GET  /plans/<plan_id>/summary                     -> view_summary()      FR-20 read-only summary
+GET  /plans                                       -> view_history()      FR-15 planning history
 
 Only students have plans, so every route uses require_role(STUDENT), which
 also requires login. A student can only open their own plans: any other plan
@@ -160,3 +161,14 @@ def view_summary(plan_id):
     """FR-20 (SD-4): a read-only summary of the plan. Generating it never changes data."""
     plan = _own_plan_or_403(plan_id)
     return render_template("plans/summary.html", plan=plan, summary=build_summary(plan))
+
+
+@plans_bp.route("", methods=["GET"])
+@require_role(STUDENT)
+def view_history():
+    """FR-15 (UC-13): every plan, newest term first; past-term plans open read-only (view_plan)."""
+    plans = SemesterPlan.history_for(current_user().id)
+    if plans is None:
+        # FR-15 alternative: a load failure shows an error with Retry.
+        return render_template("plans/history.html", plans=[], load_failed=True), 503
+    return render_template("plans/history.html", plans=plans, load_failed=False)
