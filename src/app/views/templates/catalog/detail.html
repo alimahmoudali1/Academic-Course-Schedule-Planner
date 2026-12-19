@@ -19,7 +19,9 @@
 
   <section class="card">
     <h2>Prerequisites</h2>
-    {% if course.prerequisites %}
+    {% if progress %}
+      {% include "catalog/_prereq_progress.html" %}
+    {% elif course.prerequisites %}
       <ul class="chips">
         {% for pre in course.prerequisites | sort(attribute='code') %}
           <li><a href="{{ url_for('catalog.view_course', course_id=pre.id) }}">{{ pre.code }} · {{ pre.title }}</a></li>

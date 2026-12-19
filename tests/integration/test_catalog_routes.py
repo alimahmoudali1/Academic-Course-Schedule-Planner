@@ -68,7 +68,7 @@ def test_course_details_show_prerequisites_and_sections(app, student_client):
 def test_course_with_no_prerequisites(app, student_client):
     course = Course.query.filter_by(code="CSAI 111").one()
     response = student_client.get(f"/courses/{course.id}")
-    assert b"None required." in response.data
+    assert b"No prerequisites" in response.data  # FR-14 wording for students
 
 
 def test_missing_course_redirects_with_error(student_client):

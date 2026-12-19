@@ -3,13 +3,16 @@
 FR-01  Browse Available Courses   -> GET /courses
 FR-02  Search and Filter Courses  -> GET /courses?q=...&department=...&credits=...
 FR-03  View Course Details        -> GET /courses/<id>
+FR-14  View Prerequisite Progress -> same page, prerequisite panel (students only)
 """
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.app.controllers.auth.auth_controller import login_required
+from src.app.controllers.auth.auth_controller import current_user, login_required
 from src.app.extensions import db
 from src.app.models import AcademicTerm, Course
+from src.app.models.prerequisite_checker import PrerequisiteChecker
+from src.app.repositories import RecordRepository
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/courses")
 
@@ -77,6 +80,12 @@ def view_course(course_id):
     try:
         course = Course.find(course_id)
         term = AcademicTerm.get_active()
+        user = current_user()
+        # FR-14: Met/Missing for the logged-in student; admins keep the plain list.
+        progress = None
+        if course is not None and not user.is_admin():
+            records = RecordRepository.list_for_student(user.id)
+            progress = PrerequisiteChecker.progress(course, records)
     except SQLAlchemyError:
         db.session.rollback()
         current_app.logger.exception("Course details query failed")
@@ -92,4 +101,5 @@ def view_course(course_id):
         course=course,
         term=term,
         sections=course.sections_in(term),
+        progress=progress,
     )
