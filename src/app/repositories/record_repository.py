@@ -10,6 +10,7 @@ from src.app.extensions import db
 from src.app.models.academic_term import AcademicTerm
 from src.app.models.completed_course_record import CompletedCourseRecord
 from src.app.models.course import Course
+from src.app.models.grade_scale import GradeScale
 from src.app.repositories.base_repository import BaseRepository
 
 
@@ -56,3 +57,11 @@ class RecordRepository(BaseRepository):
             .order_by(AcademicTerm.start_date.desc())
             .all()
         )
+
+    @staticmethod
+    def uses_grade(label):
+        """True if any completed-course record has this grade label (FR-23)."""
+        query = CompletedCourseRecord.query.join(CompletedCourseRecord.grade).filter(
+            GradeScale.grade_label == label
+        )
+        return db.session.query(query.exists()).scalar()

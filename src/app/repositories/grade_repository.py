@@ -23,6 +23,11 @@ class GradeRepository(BaseRepository):
         return GradeScale.query.filter_by(grade_label=label).first()
 
     @staticmethod
+    def get(grade_id):
+        """The grade with this id, or None (FR-23 edit and delete)."""
+        return db.session.get(GradeScale, grade_id) if grade_id else None
+
+    @staticmethod
     def all():
         """Every grade, best first (A ... F), pass/fail grades last; fills the grade drop-down."""
         return GradeScale.query.order_by(
