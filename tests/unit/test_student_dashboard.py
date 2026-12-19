@@ -46,6 +46,7 @@ def test_dashboard_gpa_uses_graded_records_only(student, term):
     expected = (quality / (credits_a + credits_b)).quantize(Decimal("0.01"), ROUND_HALF_UP)
     assert summary.gpa == expected
     assert summary.completed_credits == credits_a + credits_b + credits_p + credits_blank
+    assert summary.record_count == 4  # every record, graded or not
 
 
 def test_failed_course_is_in_the_gpa_but_not_in_completed_credits(student, term):
@@ -56,6 +57,7 @@ def test_failed_course_is_in_the_gpa_but_not_in_completed_credits(student, term)
 
     assert summary.gpa == (POINTS["A"] * credits_a / (credits_a + credits_f)).quantize(Decimal("0.01"))
     assert summary.completed_credits == credits_a
+    assert summary.record_count == 2  # F is still a record
 
 
 def test_no_records_means_no_gpa(student):
@@ -63,6 +65,7 @@ def test_no_records_means_no_gpa(student):
 
     assert summary.gpa is None
     assert summary.completed_credits == 0
+    assert summary.record_count == 0
     assert summary.message == dashboard_module.STEP_ADD_RECORDS
 
 

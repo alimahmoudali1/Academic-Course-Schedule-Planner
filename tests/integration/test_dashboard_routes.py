@@ -54,7 +54,7 @@ def test_new_student_sees_empty_states(student_client, student):
     assert "No GPA yet" in page
     assert 'href="/records"' in page  # link to Completed Courses
     assert "No plan for Fall 2026 yet" in page
-    assert 'href="/plans/new"' in page and "Create a plan" in page
+    assert 'href="/plans/new"' in page and "Create plan" in page
     assert "Add your completed courses" in page  # Next step
 
 
@@ -65,9 +65,10 @@ def test_student_with_records_and_a_plan(student_client, student, term):
     page = student_client.get("/dashboard").get_data(as_text=True)
 
     assert "4.00" in page and "No GPA yet" not in page
+    assert "1 completed course ·" in page  # record count (SRS v2 FR-24)
     assert 'href="/records/gpa"' in page  # GPA Calculator link
     assert f'href="/plans/{plan.id}"' in page and "Open plan" in page
-    assert "Create a plan" not in page
+    assert "Create plan" not in page
     assert "No conflicts" in page
     assert "Your plan is empty" in page  # Next step
 
@@ -77,7 +78,7 @@ def test_no_active_term_hides_the_plan_card(student_client, student, monkeypatch
 
     page = student_client.get("/dashboard").get_data(as_text=True)
 
-    assert "Create a plan" not in page and "Open plan" not in page
+    assert "Create plan" not in page and "Open plan" not in page
     assert "No GPA yet" in page
 
 
@@ -110,3 +111,20 @@ def test_database_error_shows_retry_with_503(student_client, monkeypatch):
     assert response.status_code == 503
     assert "We couldn&#39;t load your dashboard." in page or "We couldn't load your dashboard." in page
     assert 'href="/dashboard"' in page and "Retry" in page
+
+
+def test_quick_links(student_client, student, term):
+    page = student_client.get("/dashboard").get_data(as_text=True)
+    for href in ('href="/courses/"', 'href="/plans/new"', 'href="/records/gpa"'):
+        assert href in page
+    assert "Weekly Timetable</a>" not in page.split("Quick links")[1]  # no plan yet, no timetable link
+
+    _, plan = SemesterPlan.create(student.id, term.id)
+    page = student_client.get("/dashboard").get_data(as_text=True)
+    assert f'href="/plans/{plan.id}/timetable"' in page.split("Quick links")[1]
+
+
+def test_record_count_counts_every_record(student_client, student, term):
+    for code, grade in (("CSAI 111", "A"), ("ENGL 156", "P"), ("SCH 210", "")):
+        CompletedCourseRecord.create(student.id, code, term.id, grade)
+    assert "3 completed courses ·" in student_client.get("/dashboard").get_data(as_text=True)
