@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Change section · {{ current.course.code }}{% endblock %}
+{% block breadcrumb %}Workspace / My Plans / {{ plan.term.name }} / Change section{% endblock %}
+{% block content %}
+{# PlannerView alternatives (Design v1.1, SD-3): FR-12 change a selected course section #}
+<a class="back-link" href="{{ url_for('plans.view_plan', plan_id=plan.id) }}">{{ icon("arrow-left", "inline-icon") }} Back to plan</a>
+
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ plan.term.name }}</div>
+    <h1>Change section · {{ current.course.code }}</h1>
+    <p class="subtitle">
+      Now in your plan: section {{ current.section_code }}
+      ({% for s in current.ordered_sessions %}{{ s.day_of_week }} {{ s.time_range() }}{% if not loop.last %}, {% endif %}{% endfor %}).
+      Only time conflicts are checked: the course is the same, so prerequisites don't change.
+    </p>
+  </div>
+</header>
+
+<section class="card">
+  {% if options %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Section</th><th>Instructor</th><th>Schedule</th><th>Status</th>{% if editable %}<th></th>{% endif %}</tr>
+        </thead>
+        <tbody>
+          {% for section, conflicts in options %}
+            <tr>
+              <td class="code">{{ section.course.code }}-{{ section.section_code }}</td>
+              <td>{{ section.instructor }}</td>
+              <td>
+                <div class="sessions">
+                  {% for s in section.ordered_sessions %}
+                    <div>{{ s.session_type }}: {{ s.day_of_week }} {{ s.time_range() }}</div>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% if conflicts %}
+                  {% for c in conflicts %}
+                    <span class="badge badge-error">Conflicts with {{ c.section_b.course.code }}-{{ c.section_b.section_code }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span class="badge badge-success">Fits</span>
+                {% endif %}
+              </td>
+              {% if editable %}
+                <td>
+                  {% if not conflicts %}
+                    <form method="post"
+                          action="{{ url_for('plans.change_section', plan_id=plan.id, section_id=current.id) }}"
+                          onsubmit="return confirm('Change {{ current.course.code }} to section {{ section.section_code }}?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="new_section_id" value="{{ section.id }}">
+                      <button class="btn btn-primary btn-sm" type="submit">Switch</button>
+                    </form>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No other section available.</div>
+  {% endif %}
+  {% if not editable %}
+    <p class="muted">Plans for past terms are read-only.</p>
+  {% endif %}
+</section>
+{% endblock %}
